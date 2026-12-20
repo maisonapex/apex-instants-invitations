@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="fr" class="quete">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07060a">
+<title>Aelis & Roland · Le Banquet</title>
+<style>
+/* =========================================================
+   POLICES (locales)
+   ========================================================= */
+@font-face{font-family:"Cinzel";src:url(fonts/cinzel-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"Cinzel";src:url(fonts/cinzel-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Fraktur";src:url(fonts/unifrakturmaguntia-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Corm";src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"Corm";src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Corm";src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic}
+@font-face{font-family:"Corm";src:url(fonts/cormorant-garamond-latin-600-italic.woff2) format("woff2");font-weight:600;font-style:italic}
+
+:root{
+  --nuit:#07060a; --pierre:#8d8a86; --bois:#2a1b12; --bordeaux:#7a1424; --bordeaux2:#a3243a;
+  --or:#c9a45c; --or2:#f1d38f; --parchemin:#f1e4c6; --encre:#2e1c10; --flamme:#ff9a3c; --bleunuit:#16213d;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--nuit);color:var(--parchemin);font-family:"Corm",Georgia,serif;-webkit-font-smoothing:antialiased}
+html.quete,html.quete body{overflow:hidden;height:100%;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img,video{display:block}
+.cap{font-family:"Cinzel",serif;letter-spacing:.32em;text-transform:uppercase;font-weight:500}
+.fraktur{font-family:"Fraktur",serif;font-weight:400;letter-spacing:.01em}
+.or-texte{background:linear-gradient(180deg,#fff1c9 0%,#f1d38f 38%,#c9a45c 62%,#8a6a2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.75)) drop-shadow(0 0 18px rgba(255,170,80,.25))}
+.ombre{text-shadow:0 2px 10px rgba(0,0,0,.9),0 0 28px rgba(0,0,0,.6)}
+
+/* =========================================================
+   SCÈNE DE LA QUÊTE (plein écran fixe)
+   ========================================================= */
+#quete{position:fixed;inset:0;z-index:10;overflow:hidden;background:var(--nuit);touch-action:none}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;overflow:hidden}
+.scene.active{opacity:1;visibility:visible}
+.couvre{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.voile{position:absolute;inset:0;pointer-events:none}
+/* grain de film et vignette communs */
+#grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+#braises{position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none}
+#flash{position:fixed;inset:0;z-index:58;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,214,150,.95),rgba(255,140,60,.5) 40%,rgba(7,6,10,0) 75%)}
+
+/* boutons communs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:0 1.6em;border-radius:999px;
+  font-family:"Cinzel",serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#fff3dc;
+  background:radial-gradient(120% 140% at 50% 0%,#c23b4f 0%,#8c1a2c 45%,#5a0d19 100%);
+  box-shadow:0 12px 34px rgba(90,10,20,.5),inset 0 -6px 14px rgba(0,0,0,.3);
+  transition:transform .2s,box-shadow .2s}
+.btn:active{transform:scale(.96)}
+.btn,.opt,.symb,.teinte,button{-webkit-tap-highlight-color:transparent;outline:none}
+.btn{border:0}
+.btn:focus,.btn:focus-visible{outline:none}
+.btn.fin{background:rgba(10,8,12,.35);border:1px solid rgba(241,211,143,.55);box-shadow:0 0 24px rgba(241,211,143,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.passer{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;font-family:"Cinzel",serif;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(241,228,198,.55);padding:10px 14px;opacity:0;pointer-events:none;transition:opacity .8s}
+.passer.vu{opacity:1;pointer-events:auto}
+#son{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:70;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(10,8,12,.35);border:1px solid rgba(241,211,143,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#son svg{width:18px;height:18px;stroke:var(--or2);fill:none;stroke-width:1.6}
+#son .coupe{display:none} #son.muet .coupe{display:block} #son.muet .onde{display:none}
+#insigne{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:70;width:40px;height:54px;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+
+/* ---------- 1. Le parchemin scellé ---------- */
+#s-sceau .haut{position:absolute;left:0;right:0;top:calc(9vh + env(safe-area-inset-top));text-align:center;padding:0 24px}
+#s-sceau .haut .cap{font-size:11px;color:var(--or2);opacity:.9}
+#s-sceau .haut .pour{font-style:italic;font-size:21px;margin-top:10px}
+#s-sceau .degrade-haut{background:linear-gradient(180deg,rgba(7,6,10,.85) 0%,rgba(7,6,10,0) 34%),linear-gradient(0deg,rgba(7,6,10,.8) 0%,rgba(7,6,10,0) 30%)}
+#cible{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;z-index:5}
+#cible i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,210,150,.85);box-shadow:0 0 22px rgba(255,170,90,.55)}
+#appel-sceau{position:absolute;left:0;right:0;bottom:calc(13vh + env(safe-area-inset-bottom));text-align:center}
+#appel-sceau .titre{font-family:"Fraktur";font-size:40px;line-height:1}
+#appel-sceau .sous{font-style:italic;font-size:17px;opacity:.85;margin-top:8px}
+#lettre{position:absolute;left:12%;right:12%;top:15%;bottom:17%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--encre);opacity:0}
+#lettre .l{opacity:0}
+#lettre .oyez{font-family:"Cinzel";font-weight:700;letter-spacing:.24em;font-size:13px;color:var(--bordeaux)}
+#lettre .nom{font-family:"Fraktur";font-size:34px;margin:16px 0 6px;color:#3b1a12}
+#lettre p{font-size:20px;line-height:1.35;font-weight:500;margin-top:8px}
+#lettre .orn{width:120px;height:14px;margin:18px auto 6px;opacity:.8}
+#lettre .btn{margin-top:26px}
+
+/* ---------- 2. Les trois chandelles ---------- */
+#s-chandelles .fond{filter:brightness(.42) saturate(.85);transition:filter 1.4s}
+#s-chandelles .haut{position:absolute;left:0;right:0;top:calc(7vh + env(safe-area-inset-top));text-align:center;z-index:4}
+#s-chandelles .haut .cap{font-size:11px;color:rgba(241,228,198,.85)}
+#gravure{margin-top:8px}
+#s-chandelles .noms{font-family:"Fraktur";font-size:clamp(46px,14vw,64px);line-height:1.02;margin-top:10px}
+#s-chandelles .noms span{display:block}
+#s-chandelles .noms .et{font-family:"Corm";font-style:italic;font-size:.5em;margin:2px 0}
+.flamme,#allumette video,#torche{filter:brightness(1.05) contrast(1.3)}
+.flamme{position:absolute;z-index:3;mix-blend-mode:screen;pointer-events:none;transform-origin:50% 94%}
+.lueur{position:absolute;z-index:2;border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,170,80,.55),rgba(255,120,40,.18) 45%,rgba(255,100,30,0) 100%)}
+.piece{position:relative;display:block;font-family:"Cinzel";font-weight:700;text-align:center;white-space:nowrap;pointer-events:none;line-height:1.02}
+.piece.chiffre{font-size:clamp(54px,17vw,82px)}
+.piece.mot{font-size:clamp(22px,7vw,34px);letter-spacing:.16em;margin:4px 0 6px}
+/* creux gravé dans la pierre (toujours visible, très discret) */
+.piece .creux{display:block;color:rgba(20,16,14,.55);text-shadow:0 1px 0 rgba(255,235,200,.10),0 -1px 1px rgba(0,0,0,.6)}
+/* lettres en feu, posées dans le creux */
+.piece .feu{position:absolute;inset:0;display:block;opacity:0;
+  background:linear-gradient(180deg,#fff6d0 0%,#ffd27a 30%,#ff9a2e 62%,#d9471a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* halo de braise derrière les lettres (ombres de texte : pas de cadre) */
+.piece .halo{position:absolute;inset:0;display:block;opacity:0;color:rgba(255,150,50,.55);
+  text-shadow:0 0 6px rgba(255,180,70,.95),0 0 18px rgba(255,110,25,.75),0 0 42px rgba(255,80,10,.5)}
+.piece.vive .halo{animation:braise 2.4s ease-in-out infinite}
+@keyframes braise{0%,100%{opacity:1}40%{opacity:.72}55%{opacity:.95}75%{opacity:.8}}
+.meche{position:absolute;width:76px;height:150px;margin-left:-38px;z-index:5}
+#boite{position:absolute;left:50%;bottom:calc(11vh + env(safe-area-inset-bottom));width:min(46vw,210px);transform:translateX(-50%);z-index:6;touch-action:none;filter:drop-shadow(0 18px 24px rgba(0,0,0,.7))}
+#boite img{width:100%;pointer-events:none}
+img{-webkit-user-drag:none;user-select:none}
+#consigne{position:absolute;left:0;right:0;bottom:calc(5vh + env(safe-area-inset-bottom));text-align:center;z-index:6;font-style:italic;font-size:19px}
+#consigne .fleche{display:block;margin:4px auto 0;width:90px;height:16px;stroke:var(--or2);fill:none;stroke-width:1.4}
+#allumette{position:absolute;left:0;top:0;width:12px;height:150px;z-index:20;pointer-events:none;opacity:0;transform-origin:50% 6px;mix-blend-mode:screen}
+#allumette .bois{position:absolute;left:3px;top:6px;width:6px;height:144px;border-radius:2px;background:linear-gradient(90deg,#c79a5e,#f0d3a0 45%,#b98a50)}
+#allumette .tete{position:absolute;left:1px;top:0;width:10px;height:16px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 40% 35%,#d4533e,#8e1b18 70%,#3a0c0a)}
+#allumette video{position:absolute;left:-26px;top:-78px;width:64px;mix-blend-mode:screen}
+
+/* ---------- 2b. La danse ---------- */
+#s-danse .degrade{background:linear-gradient(180deg,rgba(7,6,10,.78) 0%,rgba(7,6,10,.25) 26%,rgba(7,6,10,0) 40%),linear-gradient(0deg,rgba(7,6,10,.92) 0%,rgba(7,6,10,.4) 18%,rgba(7,6,10,0) 32%)}
+/* sur ordinateur (écran large) : la vidéo verticale reste entière, fondue sur un double flouté */
+#v-danse-fond{display:none}
+@media (min-aspect-ratio:3/4){
+  #v-danse-fond{display:block;filter:blur(34px) brightness(.45) saturate(1.1);transform:scale(1.2)}
+  #v-danse{left:50%;width:calc(100vh * 9 / 16);transform:translateX(-50%);
+    -webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+}
+#s-danse .haut{position:absolute;left:0;right:0;top:calc(5.5vh + env(safe-area-inset-top));text-align:center;padding:0 16px}
+#s-danse .noms{font-family:"Fraktur";font-size:clamp(44px,13vw,60px);line-height:1}
+#s-danse .date{font-family:"Cinzel";font-weight:700;letter-spacing:.2em;font-size:13px;margin-top:12px}
+#s-danse .bas{position:absolute;left:0;right:0;bottom:calc(5vh + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
+
+/* ---------- 3. La torche ---------- */
+#s-torche .fond{}
+#nuit{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+#torche{position:absolute;left:0;top:0;width:104px;z-index:4;mix-blend-mode:screen;pointer-events:none;will-change:transform}
+#trace{position:absolute;z-index:3;pointer-events:none;opacity:0}
+#s-torche .haut{position:absolute;left:0;right:0;top:calc(7vh + env(safe-area-inset-top));text-align:center;z-index:6;padding:0 22px;pointer-events:none}
+#s-torche .haut .cap{font-size:11px;color:var(--or2)}
+#s-torche .haut .t{font-style:italic;font-size:20px;margin-top:8px}
+#lieu{position:absolute;left:0;right:0;bottom:calc(5vh + env(safe-area-inset-bottom));z-index:6;text-align:center;opacity:0;pointer-events:none;padding:0 18px}
+#lieu .fond-lieu{position:absolute;left:0;right:0;bottom:-6vh;height:62vh;background:linear-gradient(0deg,rgba(7,6,10,.96) 0%,rgba(7,6,10,.82) 45%,rgba(7,6,10,0) 100%);z-index:-1}
+#lieu .nom{font-family:"Fraktur";font-size:clamp(40px,12vw,54px);line-height:1}
+#lieu .adr{font-size:18px;margin-top:8px;line-height:1.35}
+#lieu .actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+
+/* ---------- 4. Le blason ---------- */
+#s-blason{background:radial-gradient(120% 70% at 50% 42%,#2a1c18 0%,#120d0f 55%,#07060a 100%)}
+#s-blason .fond{opacity:.35;mix-blend-mode:luminosity}
+#s-blason .haut{position:absolute;left:0;right:0;top:calc(6vh + env(safe-area-inset-top));text-align:center}
+#s-blason .haut .titre{font-family:"Cinzel";font-weight:700;letter-spacing:.14em;font-size:20px}
+#s-blason .haut .t{font-style:italic;font-size:17px;opacity:.85;margin-top:6px}
+#scene-ecu{position:absolute;left:50%;top:44%;width:min(56vw,250px);aspect-ratio:418/560;transform:translate(-50%,-50%);perspective:900px}
+.ecu{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.ecu > *{position:absolute;inset:0;width:100%;height:100%}
+.ecu .peinture{-webkit-mask:url(assets/ecu-face.png) center/100% 100% no-repeat;mask:url(assets/ecu-face.png) center/100% 100% no-repeat;mix-blend-mode:multiply;transition:background-color .5s}
+.ecu .meuble{-webkit-mask:url(assets/ecu-face.png) center/100% 100% no-repeat;mask:url(assets/ecu-face.png) center/100% 100% no-repeat}
+.ecu .meuble svg{position:absolute;left:18%;top:17%;width:64%;height:56%;filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.45)) drop-shadow(0 -1px 0 rgba(255,255,255,.35))}
+.ecu .reflet{-webkit-mask:url(assets/ecu.webp) center/100% 100% no-repeat;mask:url(assets/ecu.webp) center/100% 100% no-repeat;mix-blend-mode:screen;background:radial-gradient(40% 30% at var(--rx,30%) var(--ry,25%),rgba(255,240,210,.55),rgba(255,240,210,0) 70%)}
+#ombre-ecu{position:absolute;left:50%;bottom:-8%;width:80%;height:9%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),rgba(0,0,0,0))}
+#choix-ecu{position:absolute;left:0;right:0;bottom:calc(5vh + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
+.rang{display:flex;gap:12px;justify-content:center}
+.teinte{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.15);box-shadow:inset 0 -4px 8px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.5);transition:transform .25s,border-color .25s}
+.teinte.choisi{transform:scale(1.15);border-color:var(--or2)}
+.symb{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:rgba(241,211,143,.06);border:1px solid rgba(241,211,143,.22);transition:all .25s}
+.symb svg{width:30px;height:30px;fill:var(--or2)}
+.symb.choisi{background:rgba(241,211,143,.2);border-color:var(--or2);transform:translateY(-3px)}
+.legende{font-family:"Cinzel";font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;opacity:.7}
+
+/* ---------- 5. Les épreuves ---------- */
+#s-epreuves .fond{filter:brightness(.38) blur(1.5px) saturate(.9);transform:scale(1.06)}
+#s-epreuves .degrade{background:radial-gradient(90% 60% at 50% 45%,rgba(7,6,10,.35),rgba(7,6,10,.88))}
+#progres{position:absolute;top:calc(9vh + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:3}
+#progres i{width:34px;height:3px;border-radius:2px;background:rgba(241,228,198,.2);overflow:hidden;position:relative}
+#progres i b{position:absolute;inset:0;background:var(--or2);transform:scaleX(0);transform-origin:left;transition:transform .6s}
+.epreuve{position:absolute;left:0;right:0;top:14vh;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 26px calc(10vh + env(safe-area-inset-bottom));opacity:0;visibility:hidden}
+.epreuve .num{font-family:"Cinzel";font-size:11px;letter-spacing:.3em;color:var(--or2)}
+.epreuve h2{font-family:"Corm";font-weight:600;font-size:clamp(28px,8.4vw,36px);line-height:1.12;margin:12px 0 26px}
+.options{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px}
+.opt{position:relative;min-height:58px;padding:12px 18px;border-radius:16px;text-align:center;font-size:20px;font-weight:600;
+  background:linear-gradient(180deg,rgba(241,228,198,.1),rgba(241,228,198,.03));border:1px solid rgba(241,211,143,.28);transition:background .3s,border-color .3s,box-shadow .3s,color .3s}
+.opt small{display:block;font-weight:500;font-style:italic;font-size:15px;opacity:.75}
+.opt.choisi{background:radial-gradient(120% 140% at 50% 0%,#c23b4f 0%,#8c1a2c 50%,#5a0d19 100%);border-color:rgba(255,200,170,.5);box-shadow:0 10px 30px rgba(90,10,20,.5)}
+.champ{width:100%;max-width:340px;margin-top:14px;padding:15px 18px;border-radius:14px;font:500 19px "Corm",serif;color:var(--parchemin);
+  background:rgba(7,6,10,.45);border:1px solid rgba(241,211,143,.3);outline:none;text-align:center}
+.champ::placeholder{color:rgba(241,228,198,.45);font-style:italic}
+.champ:focus{border-color:var(--or2)}
+.cache{display:none}
+/* compagnie : plusieurs personnes */
+#ecuyers{width:100%;max-width:340px}
+.ecuyer{display:flex;gap:8px;align-items:center;margin-top:12px}
+.ecuyer .champ{margin-top:0;flex:1;min-width:0;font-size:17px;padding:13px 12px}
+.ecuyer .age{display:flex;border-radius:12px;overflow:hidden;background:rgba(7,6,10,.45);flex:none}
+.ecuyer .age button{padding:0 10px;height:48px;font:600 13px "Corm",serif;color:rgba(241,228,198,.6)}
+.ecuyer .age button.choisi{background:linear-gradient(180deg,#a82a3e,#6b1121);color:#fff3dc}
+.ecuyer .ote{width:30px;height:48px;flex:none;color:rgba(241,228,198,.55);font-size:22px}
+.ajout{margin-top:14px;font:italic 600 18px "Corm",serif;color:var(--or2);text-decoration:underline;text-underline-offset:4px;-webkit-tap-highlight-color:transparent}
+.epreuve .suite{margin-top:24px}
+
+/* ---------- 6. Le serment ---------- */
+#s-serment .fond{}
+#serment{position:absolute;left:13%;right:13%;top:11%;bottom:20%;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--encre)}
+#serment .titre{font-family:"Cinzel";font-weight:700;letter-spacing:.22em;font-size:15px;color:var(--bordeaux)}
+#serment .mini-ecu{width:46px;height:62px;margin:10px auto 4px;position:relative}
+#serment .recap{font-size:17px;line-height:1.38;font-weight:500;margin-top:6px}
+#serment .recap b{font-weight:600;color:#4a1b14}
+#serment .jure{font-family:"Fraktur";font-size:24px;margin-top:12px;color:#3b1a12}
+#signature{width:100%;height:110px;margin-top:6px;touch-action:none;border-bottom:1px dashed rgba(46,28,16,.35);background:linear-gradient(180deg,rgba(255,255,255,0),rgba(120,80,40,.05))}
+#serment .outils{display:flex;justify-content:space-between;width:100%;font-family:"Cinzel";font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(46,28,16,.6);margin-top:6px}
+#sceller{position:absolute;left:0;right:0;bottom:calc(5vh + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:4}
+#cachet{position:absolute;width:min(30vw,130px);aspect-ratio:1;left:50%;margin-left:calc(min(30vw,130px) / -2);bottom:21%;z-index:5;opacity:0;pointer-events:none}
+#cachet img{width:100%;height:100%}
+#cachet .disque{position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:50%;background:radial-gradient(circle at 45% 40%,#8a1b2a,#6c1220 70%,#5a0e1a);box-shadow:inset 0 3px 6px rgba(0,0,0,.45),inset 0 -2px 4px rgba(255,160,160,.15)}
+#cachet svg{position:absolute;left:30%;top:28%;width:40%;height:44%;fill:#7a1626;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.55)) drop-shadow(0 1.2px 0 rgba(255,170,170,.35))}
+#scelle{position:absolute;left:0;right:0;bottom:calc(5vh + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;z-index:6;opacity:0;pointer-events:none}
+#scelle .t{font-family:"Fraktur";font-size:30px;color:var(--or2);text-shadow:0 2px 12px rgba(0,0,0,.9)}
+
+/* =========================================================
+   7. LA SUITE (défilement)
+   ========================================================= */
+#suite{position:relative;min-height:100vh;opacity:0;background:var(--nuit)}
+html:not(.quete) #suite{opacity:1}
+#suite::before{content:"";position:fixed;inset:0;background:url(assets/pierre.webp) center/cover;opacity:.22;z-index:0}
+#suite::after{content:"";position:fixed;inset:0;z-index:0;background:radial-gradient(80% 50% at 50% 110%,rgba(255,120,40,.18),rgba(255,120,40,0) 70%),radial-gradient(70% 40% at 50% -10%,rgba(40,60,120,.25),rgba(40,60,120,0) 70%),linear-gradient(180deg,rgba(7,6,10,.65),rgba(7,6,10,.35) 50%,rgba(7,6,10,.75))}
+#suite > section{position:relative;z-index:2;padding:16vh 24px;text-align:center;text-shadow:0 2px 14px rgba(5,4,8,.9)}
+#plume{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;mix-blend-mode:screen;pointer-events:none;opacity:0}
+.sur{font-family:"Cinzel";font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--or2)}
+.grand{font-family:"Fraktur";font-size:clamp(46px,13vw,64px);line-height:1;margin:10px 0 18px}
+.texte{font-size:20px;line-height:1.45;max-width:30em;margin:0 auto}
+.reveler{opacity:0;transform:translateY(34px)}
+#rebours,#rebours2{display:flex;justify-content:center;gap:clamp(10px,4vw,22px);margin-top:28px}
+#rebours div,#rebours2 div{min-width:64px}
+#rebours b,#rebours2 b{display:block;font-family:"Cinzel";font-weight:700;font-size:clamp(34px,10vw,48px);line-height:1}
+#rebours span,#rebours2 span{font-family:"Cinzel";font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;opacity:.7}
+.moment{display:flex;flex-direction:column;align-items:center;margin-top:9vh}
+.moment .photo{position:relative;width:min(84vw,420px);aspect-ratio:4/5;margin-bottom:-14%;
+  -webkit-mask:radial-gradient(75% 72% at 50% 45%,#000 52%,transparent 100%);mask:radial-gradient(75% 72% at 50% 45%,#000 52%,transparent 100%)}
+.moment .photo img{width:100%;height:118%;object-fit:cover;will-change:transform}
+.moment .heure{position:relative;font-family:"Cinzel";font-weight:700;font-size:30px;letter-spacing:.08em}
+.moment h3{position:relative;font-family:"Corm";font-weight:600;font-size:28px;margin-top:4px}
+.moment p{position:relative;font-size:18.5px;line-height:1.4;opacity:.85;max-width:22em;margin-top:6px}
+.filet{width:160px;height:18px;margin:26px auto;opacity:.75}
+.couleurs{display:flex;justify-content:center;gap:14px;margin-top:22px}
+.couleurs i{width:46px;height:46px;border-radius:50%;box-shadow:inset 0 -6px 12px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.5)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.auberges{list-style:none;margin:20px auto 0;max-width:24em}
+.auberges li{padding:14px 0;border-bottom:1px solid rgba(241,211,143,.14);font-size:19px}
+.auberges li small{display:block;font-style:italic;opacity:.7;font-size:16px}
+#fin{padding-bottom:22vh}
+@media (prefers-reduced-motion:reduce){#grain{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     LA QUÊTE
+     ========================================================= -->
+<div id="quete">
+
+  <!-- 1. Le parchemin scellé -->
+  <section class="scene active" id="s-sceau">
+    <video class="couvre" id="v-ouverture" muted playsinline preload="auto" poster="assets/ouverture-debut.jpg"></video>
+    <div class="voile degrade-haut" id="degrade-sceau"></div>
+    <div class="haut ombre" id="haut-sceau">
+      <div class="cap" data-t="message"></div>
+      <div class="pour" id="pour"></div>
+    </div>
+    <button id="cible" aria-label="Briser le sceau"><i></i><i></i></button>
+    <div id="appel-sceau" class="ombre">
+      <div class="titre or-texte" data-t="briser"></div>
+      <div class="sous" data-t="briser_sous"></div>
+    </div>
+    <div id="lettre">
+      <div class="l oyez" data-t="oyez"></div>
+      <div class="l nom" id="lettre-nom"></div>
+      <p class="l" data-t="lettre1"></p>
+      <p class="l" data-t="lettre2"></p>
+      <svg class="l orn" viewBox="0 0 120 14"><path d="M2 7h44M74 7h44" stroke="#7a1424" stroke-width="1"/><path d="M60 1l6 6-6 6-6-6z" fill="#7a1424"/><circle cx="50" cy="7" r="2" fill="#7a1424"/><circle cx="70" cy="7" r="2" fill="#7a1424"/></svg>
+      <div class="l"><button class="btn" id="go-chandelles" data-t="accepter"></button></div>
+    </div>
+    <button class="passer" data-passer="sceau" data-t="passer"></button>
+  </section>
+
+  <!-- 2. Les trois chandelles -->
+  <section class="scene" id="s-chandelles">
+    <img class="couvre fond" src="assets/chandelles.webp" alt="">
+    <div class="voile" style="background:linear-gradient(180deg,rgba(7,6,10,.7),rgba(7,6,10,0) 30%),linear-gradient(0deg,rgba(7,6,10,.85),rgba(7,6,10,0) 34%)"></div>
+    <div class="haut ombre">
+      <div class="cap" data-t="grave_cap"></div>
+      <div id="gravure"></div>
+    </div>
+    <div id="boite"><img src="assets/allumettes.webp" alt="Boîte d'allumettes"></div>
+    <div id="consigne" class="ombre"><span id="consigne-t" data-t="frotter"></span>
+      <svg class="fleche" viewBox="0 0 90 16"><path d="M4 8h80M76 2l8 6-8 6"/></svg></div>
+    <div id="allumette"><div class="bois"></div><div class="tete"></div><video muted playsinline loop preload="auto" data-src="flamme"></video></div>
+    <button class="passer" data-passer="chandelles" data-t="passer"></button>
+  </section>
+
+  <!-- 2b. La danse -->
+  <section class="scene" id="s-danse">
+    <video class="couvre" id="v-danse-fond" muted playsinline loop preload="none" poster="assets/danse-poster.jpg" aria-hidden="true"></video>
+    <video class="couvre" id="v-danse" muted playsinline loop preload="none" poster="assets/danse-poster.jpg"></video>
+    <div class="voile degrade"></div>
+    <div class="haut">
+      <div class="noms or-texte"><span data-t="prenom1"></span> <span style="font-family:Corm;font-style:italic;font-size:.55em">&amp;</span> <span data-t="prenom2"></span></div>
+      <div class="date ombre" data-t="date_longue"></div>
+    </div>
+    <div class="bas">
+      <a class="btn fin" id="agenda1" target="_blank" rel="noopener" data-t="agenda"></a>
+      <button class="btn" id="go-torche" data-t="continuer"></button>
+    </div>
+  </section>
+
+  <!-- 3. La torche et la carte -->
+  <section class="scene" id="s-torche">
+    <img class="couvre fond" src="assets/carte.webp" alt="">
+    <svg id="trace"></svg>
+    <canvas id="nuit"></canvas>
+    <video id="torche" muted playsinline loop preload="auto" data-src="torche"></video>
+    <div class="haut ombre">
+      <div class="cap" data-t="nuit_tombee"></div>
+      <div class="t" data-t="promener"></div>
+    </div>
+    <div id="lieu">
+      <div class="fond-lieu"></div>
+      <div class="cap" style="font-size:11px;color:var(--or2)" data-t="lieu_sur"></div>
+      <div class="nom or-texte" data-t="lieu"></div>
+      <div class="adr ombre" id="adresse"></div>
+      <div class="actions">
+        <a class="btn fin" id="maps" target="_blank" rel="noopener" data-t="chemin"></a>
+        <button class="btn" id="go-blason" data-t="continuer"></button>
+      </div>
+    </div>
+    <button class="passer" data-passer="torche" data-t="reveler_lieu"></button>
+  </section>
+
+  <!-- 4. Le blason -->
+  <section class="scene" id="s-blason">
+    <img class="couvre fond" src="assets/pierre.webp" alt="">
+    <div class="haut ombre">
+      <div class="titre or-texte" data-t="blason_titre"></div>
+      <div class="t" data-t="blason_sous"></div>
+    </div>
+    <div id="scene-ecu">
+      <div id="ombre-ecu"></div>
+      <div class="ecu" id="ecu"></div>
+    </div>
+    <div id="choix-ecu">
+      <div class="legende" data-t="couleur"></div>
+      <div class="rang" id="teintes"></div>
+      <div class="legende" data-t="symbole"></div>
+      <div class="rang" id="symboles"></div>
+      <button class="btn" id="go-epreuves" data-t="prendre_armes" style="margin-top:6px"></button>
+    </div>
+  </section>
+
+  <!-- 5. Les épreuves -->
+  <section class="scene" id="s-epreuves">
+    <img class="couvre fond" src="assets/banquet.webp" alt="">
+    <div class="voile degrade"></div>
+    <div id="progres"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+
+    <div class="epreuve" data-e="0">
+      <div class="num" data-t="epreuve1"></div>
+      <h2 data-t="q1"></h2>
+      <input class="champ" id="nom-invite" autocomplete="name" data-ph="votre_nom" style="margin:0 0 14px">
+      <div class="options">
+        <button class="opt" data-q="presence" data-v="oui" data-t="q1_oui"></button>
+        <button class="opt" data-q="presence" data-v="non" data-t="q1_non"></button>
+      </div>
+    </div>
+    <div class="epreuve" data-e="1">
+      <div class="num" data-t="epreuve2"></div>
+      <h2 data-t="q2"></h2>
+      <div class="options">
+        <button class="opt" data-q="plat" data-v="viande" data-html="q2_a"></button>
+        <button class="opt" data-q="plat" data-v="poisson" data-html="q2_b"></button>
+        <button class="opt" data-q="plat" data-v="jardin" data-html="q2_c"></button>
+      </div>
+      <input class="champ" id="allergies" data-ph="allergies">
+      <button class="btn suite" data-suite="2" data-t="continuer"></button>
+    </div>
+    <div class="epreuve" data-e="2">
+      <div class="num" data-t="epreuve3"></div>
+      <h2 data-t="q3"></h2>
+      <div class="options">
+        <button class="opt" data-q="ecuyer" data-v="seul" data-t="q3_seul"></button>
+        <button class="opt" data-q="ecuyer" data-v="accompagne" data-t="q3_acc"></button>
+      </div>
+      <div id="ecuyers" class="cache"><div id="ecuyers-liste"></div>
+        <button class="ajout" id="ajout-ecuyer" type="button" data-t="ajout_ecuyer"></button></div>
+      <button class="btn suite" data-suite="3" data-t="continuer"></button>
+    </div>
+    <div class="epreuve" data-e="3">
+      <div class="num" data-t="bonus"></div>
+      <h2 data-t="q4"></h2>
+      <input class="champ" id="chanson" data-ph="chanson">
+      <button class="btn suite" data-suite="serment" data-t="vers_serment"></button>
+    </div>
+  </section>
+
+  <!-- 6. Le serment -->
+  <section class="scene" id="s-serment">
+    <img class="couvre fond" src="assets/parchemin.webp" alt="">
+    <div id="serment">
+      <div class="titre" data-t="serment_titre"></div>
+      <div class="mini-ecu ecu" id="mini-ecu"></div>
+      <div class="recap" id="recap"></div>
+      <div class="jure" id="jure"></div>
+      <canvas id="signature"></canvas>
+      <div class="outils"><span data-t="signez"></span><button id="effacer" data-t="effacer"></button></div>
+    </div>
+    <div id="sceller"><button class="btn" id="btn-sceller" data-t="sceller"></button></div>
+    <div id="cachet"><img src="assets/sceau.webp" alt=""><div class="disque"></div><svg viewBox="0 0 100 100" id="cachet-symb"></svg></div>
+    <div id="scelle">
+      <div class="t" data-t="scelle"></div>
+      <a class="btn fin" id="agenda2" target="_blank" rel="noopener" data-t="agenda"></a>
+      <button class="btn" id="go-suite" data-t="decouvrir"></button>
+    </div>
+  </section>
+</div>
+
+<!-- =========================================================
+     7. LA SUITE
+     ========================================================= -->
+<main id="suite">
+  <video id="plume" muted playsinline preload="auto" data-src="plume"></video>
+
+  <section id="sec-rebours">
+    <div class="sur reveler" data-t="rebours_sur"></div>
+    <div class="grand or-texte reveler" data-t="rebours_titre"></div>
+    <div class="texte reveler" data-t="date_longue_heure"></div>
+    <div id="rebours" class="reveler">
+      <div><b id="r-j">0</b><span data-t="jours"></span></div>
+      <div><b id="r-h">0</b><span data-t="heures"></span></div>
+      <div><b id="r-m">0</b><span data-t="minutes"></span></div>
+      <div><b id="r-s">0</b><span data-t="secondes"></span></div>
+    </div>
+  </section>
+
+  <section id="sec-programme">
+    <div class="sur reveler" data-t="programme_sur"></div>
+    <div class="grand or-texte reveler" data-t="programme_titre"></div>
+    <div id="moments"></div>
+  </section>
+
+  <section id="sec-tenue">
+    <div class="sur reveler" data-t="tenue_sur"></div>
+    <div class="grand or-texte reveler" data-t="tenue_titre"></div>
+    <p class="texte reveler" data-t="tenue"></p>
+    <div class="couleurs reveler" id="couleurs"></div>
+  </section>
+
+  <section id="sec-acces">
+    <div class="sur reveler" data-t="acces_sur"></div>
+    <div class="grand or-texte reveler" data-t="lieu"></div>
+    <p class="texte reveler" id="adresse2"></p>
+    <p class="texte reveler" style="margin-top:14px;opacity:.85" data-t="navette"></p>
+    <div class="actions reveler">
+      <a class="btn fin" id="maps2" target="_blank" rel="noopener">Google Maps</a>
+      <a class="btn fin" id="waze" target="_blank" rel="noopener">Waze</a>
+    </div>
+  </section>
+
+  <section id="sec-auberges">
+    <div class="moment" style="margin-top:0">
+      <div class="photo reveler"><img src="assets/auberge.webp" alt="" data-par></div>
+      <div class="sur reveler" style="position:relative" data-t="auberges_sur"></div>
+      <div class="grand or-texte reveler" style="position:relative" data-t="auberges_titre"></div>
+    </div>
+    <ul class="auberges" id="auberges"></ul>
+  </section>
+
+  <section id="sec-butin">
+    <div class="moment" style="margin-top:0">
+      <div class="photo reveler"><img src="assets/coffre.webp" alt="" data-par></div>
+      <div class="sur reveler" style="position:relative" data-t="butin_sur"></div>
+      <div class="grand or-texte reveler" style="position:relative" data-t="butin_titre"></div>
+      <p class="texte reveler" style="position:relative" data-t="butin"></p>
+      <div class="actions reveler"><a class="btn" id="liste" target="_blank" rel="noopener" data-t="voir_liste"></a></div>
+    </div>
+  </section>
+
+  <section id="sec-musique">
+    <div class="moment" style="margin-top:0">
+      <div class="photo reveler"><img src="assets/menestrels.webp" alt="" data-par></div>
+      <div class="sur reveler" style="position:relative" data-t="musique_sur"></div>
+      <div class="grand or-texte reveler" style="position:relative" data-t="musique_titre"></div>
+      <p class="texte reveler" style="position:relative" id="musique-t"></p>
+      <div class="actions reveler"><a class="btn fin" id="playlist" target="_blank" rel="noopener" data-t="playlist"></a></div>
+    </div>
+  </section>
+
+  <section id="fin">
+    <svg class="filet reveler" viewBox="0 0 160 18"><path d="M4 9h58M98 9h58" stroke="#c9a45c" stroke-width="1"/><path d="M80 2l7 7-7 7-7-7z" fill="#c9a45c"/></svg>
+    <div class="grand or-texte reveler" data-t="signature"></div>
+    <p class="texte reveler" data-t="limite"></p>
+    <div class="sur reveler" style="margin-top:34px" data-t="rebours_sur"></div>
+    <div id="rebours2" class="reveler">
+      <div><b class="r-j">0</b><span data-t="jours"></span></div>
+      <div><b class="r-h">0</b><span data-t="heures"></span></div>
+      <div><b class="r-m">0</b><span data-t="minutes"></span></div>
+      <div><b class="r-s">0</b><span data-t="secondes"></span></div>
+    </div>
+  </section>
+</main>
+
+<canvas id="braises"></canvas>
+<div id="flash"></div>
+<div id="grain"></div>
+<button id="son" aria-label="Couper le son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onde" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="coupe" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+<div id="insigne" class="ecu"></div>
+
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script>
+{
+/* =========================================================
+   CONFIGURATION — tout ce qui se modifie est ici
+   ========================================================= */
+const CONFIG = {
+  textes: {
+    message: "Un message vous est parvenu",
+    pour_defaut: "Noble invité",
+    briser: "Brisez le sceau",
+    briser_sous: "touchez la cire",
+    oyez: "Oyez, oyez !",
+    lettre1: "Un banquet de noces se prépare au château.",
+    lettre2: "Pour en connaître le jour, le lieu, et prêter serment, accomplissez la quête.",
+    accepter: "Accepter la quête",
+    passer: "Passer cette étape",
+    familles: "Avec leurs familles",
+    grave_cap: "Gravé dans la pierre",
+    prenom1: "Aelis",
+    prenom2: "Roland",
+    frotter: "Frottez l'allumette sur la boîte",
+    allumer: "Portez la flamme à chaque chandelle",
+    jour_fixe: "Le jour est fixé",
+    date_pieces: ["18", "septembre", "2027"],
+    date_longue: "Samedi 18 septembre 2027",
+    date_longue_heure: "Samedi 18 septembre 2027, dès 15 heures",
+    agenda: "Ajouter au calendrier",
+    continuer: "Continuer la quête",
+    nuit_tombee: "La nuit est tombée sur le domaine",
+    promener: "Promenez la torche pour trouver le château",
+    reveler_lieu: "Révéler le lieu",
+    lieu_sur: "Le lieu",
+    lieu: "Château de Valmont",
+    chemin: "Voir le chemin",
+    blason_titre: "Composez votre blason",
+    blason_sous: "Il vous accompagnera jusqu'au banquet",
+    couleur: "Votre couleur",
+    symbole: "Votre emblème",
+    prendre_armes: "Je prends ces armes",
+    epreuve1: "Première épreuve", epreuve2: "Deuxième épreuve", epreuve3: "Troisième épreuve", bonus: "Épreuve bonus",
+    q1: "Serez-vous des nôtres au banquet ?",
+    votre_nom: "Votre prénom et votre nom",
+    q1_oui: "Oui, je le jure",
+    q1_non: "Hélas, je ne pourrai point",
+    q2: "Que servira-t-on dans votre écuelle ?",
+    q2_a: "Viande rôtie<small>à la broche, sauce aux herbes</small>",
+    q2_b: "Poisson de rivière<small>au beurre blanc</small>",
+    q2_c: "Festin du jardin<small>sans viande ni poisson</small>",
+    allergies: "Allergies ou interdits (facultatif)",
+    q3: "Viendrez-vous accompagné d'un écuyer ?",
+    q3_seul: "Je viendrai seul",
+    q3_acc: "Avec ma compagnie",
+    ecuyer_nom: "Prénom et nom",
+    ajout_ecuyer: "+ Ajouter une personne",
+    adulte: "Adulte",
+    enfant: "Enfant",
+    q4: "Quelle chanson les ménestrels joueront-ils pour vous ?",
+    chanson: "Titre et artiste (facultatif)",
+    vers_serment: "Vers le serment",
+    serment_titre: "Le serment",
+    jure_oui: "Je jure d'être présent",
+    jure_non: "Je regrette, mais je serai de cœur avec vous",
+    signez: "Signez avec le doigt",
+    effacer: "Effacer",
+    sceller: "Sceller mon serment",
+    scelle: "Votre serment est scellé",
+    decouvrir: "Découvrir la suite",
+    rebours_sur: "Avant le banquet",
+    rebours_titre: "Le grand jour",
+    jours: "jours", heures: "heures", minutes: "minutes", secondes: "secondes",
+    programme_sur: "Le déroulé",
+    programme_titre: "La journée",
+    tenue_sur: "Tenue",
+    tenue_titre: "Tenue d'apparat",
+    tenue: "Habits de fête, velours et dorures bienvenus. Une touche de bordeaux ou d'or ravira les mariés.",
+    acces_sur: "Venir au château",
+    navette: "Une navette attend les invités devant la gare de Valmont à 14 h 15. Parking dans la cour basse du château.",
+    auberges_sur: "Où dormir",
+    auberges_titre: "Les auberges du village",
+    butin_sur: "Liste de mariage",
+    butin_titre: "Le butin des mariés",
+    butin: "Votre présence est le plus beau des trésors. Pour ceux qui le souhaitent, le coffre des mariés est ouvert.",
+    voir_liste: "Ouvrir le coffre",
+    musique_sur: "Le bal",
+    musique_titre: "Les ménestrels",
+    musique: "Les ménestrels joueront jusqu'au bout de la nuit.",
+    musique_choix: "Les ménestrels ont noté votre chanson : « {c} ».",
+    playlist: "Écouter la playlist",
+    signature: "Aelis & Roland",
+    limite: "Merci de prêter serment avant le 15 juin 2027."
+  },
+  mariage: {
+    debut: "2027-09-18T15:00:00+02:00",
+    fin:   "2027-09-19T03:00:00+02:00",
+    adresse: "Allée du Château<br>21410 Valmont-sur-Ouche",
+    adresse_maps: "Château de Valmont, 21410 Valmont-sur-Ouche",
+    programme: [
+      { heure: "15 h 00", titre: "Cérémonie à la chapelle", texte: "Les vœux seront échangés dans la chapelle du parc, à la lueur des cierges.", image: "assets/chapelle.webp" },
+      { heure: "18 h 00", titre: "Banquet dans la grande salle", texte: "Rôtis, vins du domaine et tables d'honneur sous les lustres de fer.", image: "assets/banquet.webp" },
+      { heure: "22 h 30", titre: "Bal des ménestrels", texte: "Luth, harpe et vielle ouvriront le bal, puis la fête continuera jusqu'à l'aube.", image: "assets/menestrels.webp" }
+    ],
+    couleurs: ["#7a1424", "#c9a45c", "#efe3c8", "#16213d"],
+    auberges: [
+      ["Auberge du Pont Vieux", "à 2 minutes à pied du château"],
+      ["Le Relais des Tilleuls", "à 5 minutes, chambres familiales"],
+      ["La Maison du Meunier", "à 8 minutes, gîte pour 8 personnes"]
+    ],
+    liste_url: "#",
+    playlist_url: "#"
+  },
+  // Où envoyer les réponses (POST JSON). Vide : gardées sur l'appareil.
+  collecte: { url: "" },
+  // Volume des musiques (0 à 1) : assets/musique-epique.mp3 pendant la quête, assets/musique-douce.mp3 pour la suite
+  musique: { epique: .55, douce: .45 },
+  // positions dans les images (part de la largeur / hauteur de l'image 9:16)
+  reperes: {
+    sceau: [0.575, 0.47],
+    meches: [[0.205, 0.497], [0.5, 0.497], [0.795, 0.497]],
+    largeurChandelle: 0.075,
+    datesY: 0.715,
+    chateau: [0.505, 0.44],
+    trajet: [[0.36, 0.87], [0.41, 0.8], [0.45, 0.72], [0.44, 0.64], [0.47, 0.57], [0.47, 0.5]]
+  },
+  blason: {
+    couleurs: [["Bordeaux", "#8e1b2c"], ["Bleu nuit", "#1d2d5c"], ["Vert forêt", "#1f4a2e"], ["Or", "#c79a3c"]],
+    symboles: ["lion", "lys", "cerf", "etoile", "tour"]
+  }
+};
+
+/* =========================================================
+   OUTILS
+   ========================================================= */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const T = CONFIG.textes;
+const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const memoire = { get(k) { try { return JSON.parse(localStorage.getItem("banquet_" + k)); } catch (e) { return null; } },
+                  set(k, v) { try { localStorage.setItem("banquet_" + k, JSON.stringify(v)); } catch (e) {} } };
+gsap.registerPlugin(ScrollTrigger);
+
+// textes
+$$("[data-t]").forEach(el => { if (T[el.dataset.t] !== undefined) el.textContent = T[el.dataset.t]; });
+$$("[data-html]").forEach(el => el.innerHTML = T[el.dataset.html]);
+$$("[data-ph]").forEach(el => el.placeholder = T[el.dataset.ph]);
+$$("video[data-src]").forEach(v => v.src = "assets/" + v.dataset.src + ".mp4");
+
+// invité : ?invite=Camille&titre=Dame (ou après #)
+const params = new URLSearchParams(location.search || location.hash.replace(/^#/, "?"));
+const invite = params.get("invite") ? ((params.get("titre") ? params.get("titre") + " " : "") + params.get("invite")) : "";
+$("#pour").textContent = "pour " + (invite || T.pour_defaut);
+$("#lettre-nom").textContent = (invite || T.pour_defaut) + ",";
+if (invite) $("#nom-invite").value = params.get("invite");
+
+// liens
+const g = d => d.replace(/[-:]/g, "").replace(/\.\d+/, "");
+const iso = s => new Date(s).toISOString();
+const agenda = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Noces d'" + T.prenom1 + " & " + T.prenom2) +
+  "&dates=" + g(iso(CONFIG.mariage.debut)) + "/" + g(iso(CONFIG.mariage.fin)) +
+  "&location=" + encodeURIComponent(CONFIG.mariage.adresse_maps) + "&details=" + encodeURIComponent(T.date_longue_heure);
+$("#agenda1").href = $("#agenda2").href = agenda;
+const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CONFIG.mariage.adresse_maps);
+$("#maps").href = $("#maps2").href = maps;
+$("#waze").href = "https://waze.com/ul?q=" + encodeURIComponent(CONFIG.mariage.adresse_maps);
+$("#adresse").innerHTML = $("#adresse2").innerHTML = CONFIG.mariage.adresse;
+$("#liste").href = CONFIG.mariage.liste_url; $("#playlist").href = CONFIG.mariage.playlist_url;
+
+// position d'un repère d'une image 9:16 affichée en « cover »
+function cover(fx, fy, el = $("#quete")) {
+  const W = el.clientWidth, H = el.clientHeight, r = 9 / 16;
+  let w, h; if (W / H > r) { w = W; h = W / r; } else { h = H; w = H * r; }
+  return { x: (W - w) / 2 + fx * w, y: (H - h) / 2 + fy * h, w, h };
+}
+
+/* =========================================================
+   SON (tout est fabriqué dans la page, sans fichier)
+   ========================================================= */
+const Son = (() => {
+  let ctx, maitre, muet = memoire.get("muet") === true, crepitement, ambiance; const musiques = {};
+  const bruit = (() => { let b; return () => { if (b) return b; b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }; })();
+  function demarrer() {
+    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    maitre = ctx.createGain(); maitre.gain.value = muet ? 0 : 1; maitre.connect(ctx.destination);
+    fond();
+  }
+  function souffle(dur, f0, f1, vol, type = "bandpass", q = 1, t0 = 0) {
+    if (!ctx) return; const t = ctx.currentTime + t0;
+    const s = ctx.createBufferSource(); s.buffer = bruit(); s.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const gn = ctx.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + Math.min(.04, dur / 4)); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(gn).connect(maitre); s.start(t, Math.random()); s.stop(t + dur + .05);
+  }
+  function ton(freq, dur, vol, type = "sine", t0 = 0) {
+    if (!ctx) return; const t = ctx.currentTime + t0;
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t);
+    const gn = ctx.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .008); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(gn).connect(maitre); o.start(t); o.stop(t + dur + .05); return o;
+  }
+  function clics(n, duree, vol, t0 = 0) { for (let i = 0; i < n; i++) souffle(.02 + Math.random() * .03, 2500 + Math.random() * 3000, 1500, vol * (.4 + Math.random() * .6), "bandpass", 3, t0 + Math.random() * duree); }
+  // fond : feu qui crépite + bourdon grave très doux
+  function fond() {
+    const s = ctx.createBufferSource(); s.buffer = bruit(); s.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 380;
+    crepitement = ctx.createGain(); crepitement.gain.value = .05;
+    s.connect(f).connect(crepitement).connect(maitre); s.start();
+    ambiance = ctx.createGain(); ambiance.gain.value = 0; ambiance.connect(maitre);
+    [55, 82.4, 110.2].forEach((fr, i) => { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = fr; o.detune.value = i * 4 - 4;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 260; const gg = ctx.createGain(); gg.gain.value = .05; o.connect(lp).connect(gg).connect(ambiance); o.start(); });
+    ambiance.gain.linearRampToValueAtTime(.55, ctx.currentTime + 4);
+    (function crepite() { if (!ctx) return; if (!muet) clics(2 + Math.random() * 3, .6, .05 + 0.15 * crepitement.gain.value); setTimeout(crepite, 300 + Math.random() * 900); })();
+  }
+  const sons = {
+    craque() { souffle(.16, 3000, 1200, .9, "highpass", .7); ton(95, .35, .6); ton(60, .5, .4, "sine", .02); clics(8, .25, .5); },
+    parchemin() { for (let i = 0; i < 16; i++) souffle(.08 + Math.random() * .15, 1800 + Math.random() * 1500, 900, .12 + Math.random() * .12, "bandpass", .8, .3 + i * .16 + Math.random() * .1); },
+    frotte() { souffle(.28, 1200, 4200, .45, "bandpass", 1.5); souffle(.9, 300, 1600, .4, "lowpass", .7, .22); clics(10, .7, .35, .25); },
+    allume() { souffle(.7, 250, 1100, .35, "lowpass", .7); clics(4, .4, .2, .1); },
+    tock() { ton(420, .09, .25, "triangle"); souffle(.05, 2000, 900, .12); },
+    choix() { ton(660, .25, .12, "sine"); ton(990, .35, .06, "sine", .03); },
+    revele() { [392, 494, 587, 784].forEach((f, i) => { ton(f, 1.6, .09, "sine", i * .12); ton(f * 2.01, 1, .03, "sine", i * .12); }); },
+    sceau() { ton(70, .6, .9); souffle(.3, 600, 150, .5, "lowpass", .7); clics(6, .2, .3, .05); },
+    cloches() {
+      const parts = [0.56, 0.92, 1.19, 1.71, 2, 2.74, 3, 3.76, 4.07];
+      [[392, 0], [587, .5], [494, 1], [784, 1.5], [587, 2.1], [392, 2.6]].forEach(([f, t]) => parts.forEach((p, k) => ton(f * p, 2.8 - k * .2, .11 / (k + 1), "sine", t)));
+    },
+    // musiques (fichiers) : épique pendant la quête, douce pour la suite ; fondu enchaîné entre les deux
+    musique(nom) {
+      if (musiques.actuelle === nom) return;
+      const ancienne = musiques[musiques.actuelle];
+      if (ancienne) { ancienne.g.gain.cancelScheduledValues(ctx.currentTime); ancienne.g.gain.setValueAtTime(ancienne.g.gain.value, ctx.currentTime); ancienne.g.gain.linearRampToValueAtTime(0, ctx.currentTime + 3); setTimeout(() => ancienne.a.pause(), 3200); }
+      musiques.actuelle = nom;
+      let m = musiques[nom];
+      if (!m) { const a = new Audio(`assets/musique-${nom}.mp3`); a.loop = true; a.preload = "auto"; a.setAttribute("playsinline", "");
+        const g = ctx.createGain(); g.gain.value = 0;
+        try { ctx.createMediaElementSource(a).connect(g).connect(maitre); } catch (e) { a.volume = muet ? 0 : 1; }
+        m = musiques[nom] = { a, g }; }
+      m.a.play().catch(() => {});
+      const vol = CONFIG.musique[nom] ?? .5;
+      m.g.gain.cancelScheduledValues(ctx.currentTime); m.g.gain.setValueAtTime(m.g.gain.value, ctx.currentTime); m.g.gain.linearRampToValueAtTime(vol, ctx.currentTime + (ancienne ? 3 : 2.5));
+      if (ambiance) ambiance.gain.linearRampToValueAtTime(.12, ctx.currentTime + 2);
+      if (crepitement) crepitement.gain.linearRampToValueAtTime(.025, ctx.currentTime + 2);
+    },
+    torche(on) { if (crepitement) crepitement.gain.linearRampToValueAtTime(on ? .2 : .025, ctx.currentTime + .8); }
+  };
+  function basculer() { muet = !muet; memoire.set("muet", muet); $("#son").classList.toggle("muet", muet); if (maitre) maitre.gain.linearRampToValueAtTime(muet ? 0 : 1, ctx.currentTime + .2); }
+  $("#son").classList.toggle("muet", muet);
+  $("#son").addEventListener("click", e => { e.stopPropagation(); demarrer(); basculer(); });
+  return new Proxy(sons, { get: (o, k) => k === "demarrer" ? demarrer : (...a) => { if (ctx && o[k]) try { o[k](...a); } catch (e) {} } });
+})();
+const vibrer = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* =========================================================
+   BRAISES (canvas léger, au-dessus de tout)
+   ========================================================= */
+const Braises = (() => {
+  const cv = $("#braises"), cx = cv.getContext("2d"); let W, H, D, pts = [], rafales = [], intensite = .5;
+  function taille() { D = Math.min(devicePixelRatio || 1, 2); W = cv.width = innerWidth * D; H = cv.height = innerHeight * D; }
+  taille(); addEventListener("resize", taille);
+  const n = reduit ? 12 : 34;
+  for (let i = 0; i < n; i++) pts.push(neuve(true));
+  function neuve(debut) { return { x: Math.random() * W, y: debut ? Math.random() * H : H + 10, v: (.3 + Math.random() * .9) * D, r: (.6 + Math.random() * 1.6) * D, p: Math.random() * 6.3, a: .3 + Math.random() * .7 }; }
+  function burst(x, y, nb = 40, couleur = "255,190,110", force = 1) {
+    for (let i = 0; i < nb; i++) { const ang = Math.random() * 6.283, sp = (1 + Math.random() * 4.5) * D * force;
+      rafales.push({ x: x * D, y: y * D, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1.5 * D, r: (.8 + Math.random() * 1.8) * D, vie: 1, c: couleur }); }
+  }
+  (function boucle(t) {
+    requestAnimationFrame(boucle); cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = "lighter";
+    for (const p of pts) { p.y -= p.v * (0.6 + intensite); p.x += Math.sin(t / 900 + p.p) * .35 * D; if (p.y < -10) Object.assign(p, neuve(false));
+      const al = p.a * (.5 + .5 * Math.sin(t / 300 + p.p)) * intensite; cx.fillStyle = `rgba(255,${150 + (p.p * 15 | 0)},80,${al})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); }
+    for (let i = rafales.length - 1; i >= 0; i--) { const p = rafales[i]; p.x += p.vx; p.y += p.vy; p.vy += .06 * D; p.vx *= .985; p.vie -= .014;
+      if (p.vie <= 0) { rafales.splice(i, 1); continue; } cx.fillStyle = `rgba(${p.c},${p.vie})`; cx.beginPath(); cx.arc(p.x, p.y, p.r * p.vie + .3, 0, 6.283); cx.fill(); }
+    cx.globalCompositeOperation = "source-over";
+  })(0);
+  return { burst, set intensite(v) { gsap.to({ v: intensite }, { v, duration: 1.2, onUpdate() { intensite = this.targets()[0].v; } }); } };
+})();
+
+/* =========================================================
+   NAVIGATION ENTRE LES SCÈNES (fondus, aucun bord)
+   ========================================================= */
+let sceneActive = $("#s-sceau");
+function aller(id, apres) {
+  const suiv = $(id), prec = sceneActive; if (suiv === prec) return;
+  suiv.classList.add("active"); gsap.set(suiv, { opacity: 0, scale: 1.06, filter: "blur(10px) brightness(1.6)" });
+  const tl = gsap.timeline({ onComplete() { prec.classList.remove("active"); gsap.set(prec, { clearProps: "all" }); apres && apres(); } });
+  tl.to(prec, { opacity: 0, scale: .97, filter: "blur(8px) brightness(.4)", duration: reduit ? .3 : 1.1, ease: "power2.in" }, 0)
+    .to("#flash", { opacity: .55, duration: .5, yoyo: true, repeat: 1, ease: "sine.inOut" }, .55)
+    .to(suiv, { opacity: 1, scale: 1, filter: "blur(0px) brightness(1)", duration: reduit ? .3 : 1.4, ease: "power2.out" }, .75);
+  sceneActive = suiv; montrerPasser(suiv);
+  Son.tock();
+}
+function montrerPasser(scene) {
+  $$(".passer").forEach(b => b.classList.remove("vu"));
+  const b = scene.querySelector(".passer"); if (b) setTimeout(() => { if (sceneActive === scene && !scene.dataset.fini) b.classList.add("vu"); }, 7000);
+}
+// apparition lettre par lettre (mots insécables)
+function lettres(el) {
+  const t = el.textContent; el.textContent = "";
+  return t.split(/(\s+)/).flatMap(m => { if (/^\s+$/.test(m)) { el.append(" "); return []; }
+    const w = document.createElement("span"); w.style.cssText = "display:inline-block;white-space:nowrap";
+    const ls = [...m].map(c => { const s = document.createElement("span"); s.textContent = c; s.style.display = "inline-block"; w.append(s); return s; });
+    el.append(w); return ls; });
+}
+
+/* =========================================================
+   1. LE PARCHEMIN SCELLÉ
+   ========================================================= */
+const vOuv = $("#v-ouverture");
+vOuv.src = "assets/ouverture.mp4"; vOuv.load();
+function placerCible() { const p = cover(...CONFIG.reperes.sceau); Object.assign($("#cible").style, { left: p.x + "px", top: p.y + "px" }); }
+placerCible(); addEventListener("resize", placerCible);
+gsap.from("#haut-sceau > *", { opacity: 0, y: -14, duration: 1.4, stagger: .25, delay: .3 });
+gsap.from("#appel-sceau", { opacity: 0, y: 20, duration: 1.4, delay: .9 });
+$$("#cible i").forEach((i, k) => gsap.fromTo(i, { scale: .55, opacity: .9 }, { scale: 1.25, opacity: 0, duration: 2, repeat: -1, delay: k, ease: "sine.out" }));
+let sceauBrise = false;
+function briser() {
+  if (sceauBrise) return; sceauBrise = true; Son.demarrer();
+  const p = cover(...CONFIG.reperes.sceau);
+  Son.craque(); vibrer([18, 40, 30]); Braises.burst(p.x, p.y, 70, "255,180,110", 1.1);
+  gsap.to(["#cible", "#appel-sceau", "#haut-sceau"], { opacity: 0, duration: .5 });
+  gsap.fromTo("#quete", { x: -4 }, { x: 0, duration: .45, ease: "elastic.out(1,.3)" });
+  vOuv.play().then(() => setTimeout(() => Son.parchemin(), 1600)).catch(() => finOuverture());
+  vOuv.addEventListener("ended", finOuverture, { once: true });
+  setTimeout(() => { if (!lettreVue) finOuverture(); }, 9500);
+  $("#s-sceau").dataset.fini = 1; $$(".passer").forEach(b => b.classList.remove("vu"));
+}
+let lettreVue = false;
+function finOuverture() {
+  if (lettreVue) return; lettreVue = true;
+  vOuv.poster = "assets/ouverture-fin.jpg";
+  gsap.to("#degrade-sceau", { opacity: 0, duration: 1 });
+  gsap.set("#lettre", { opacity: 1 });
+  const tl = gsap.timeline();
+  $$("#lettre .l").forEach((l, i) => tl.fromTo(l, { opacity: 0, y: 8, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, y: 0, clipPath: "inset(0 0% 0 0)", duration: i === 3 ? 1.6 : 1.1, ease: "power2.out" }, i * .45));
+}
+$("#cible").addEventListener("click", briser);
+$("#s-sceau").addEventListener("click", e => { if (!sceauBrise && !e.target.closest(".passer")) briser(); });
+$("#go-chandelles").addEventListener("click", e => { e.stopPropagation(); Son.demarrer(); Son.musique("epique"); aller("#s-chandelles", demarrerChandelles); });
+montrerPasser($("#s-sceau"));
+
+/* =========================================================
+   2. LES TROIS CHANDELLES
+   ========================================================= */
+const scC = $("#s-chandelles"), allumette = $("#allumette");
+const meches = CONFIG.reperes.meches.map((m, i) => {
+  const fl = document.createElement("video"); fl.className = "flamme"; fl.muted = true; fl.playsInline = true; fl.loop = true; fl.preload = "auto"; fl.src = "assets/flamme.mp4"; fl.setAttribute("playsinline", "");
+  const lu = document.createElement("div"); lu.className = "lueur";
+  const pc = document.createElement("div"); pc.className = "piece " + (i === 1 ? "mot" : "chiffre"); pc.innerHTML = `<span class="creux">${T.date_pieces[i]}</span><span class="halo">${T.date_pieces[i]}</span><span class="feu">${T.date_pieces[i]}</span>`;
+  const zone = document.createElement("div"); zone.className = "meche";
+  scC.append(lu, fl, zone); $("#gravure").append(pc);
+  const o = { i, fl, lu, pc, zone, allumee: false };
+  zone.addEventListener("click", e => { e.stopPropagation(); if (flammeEnMain) porterA(o); });
+  return o;
+});
+function placerChandelles() {
+  meches.forEach(m => {
+    const p = cover(...CONFIG.reperes.meches[m.i]); const w = p.w * CONFIG.reperes.largeurChandelle * .62, h = w * 552 / 192;
+    Object.assign(m.fl.style, { width: w + "px", left: p.x - w / 2 + "px", top: p.y - h * .94 + "px" });
+    const L = p.w * .34; Object.assign(m.lu.style, { width: L + "px", height: L + "px", left: p.x - L / 2 + "px", top: p.y - L / 2 + "px" });
+    Object.assign(m.zone.style, { left: p.x + "px", top: p.y - 40 + "px" });
+    m.pos = p;
+  });
+}
+addEventListener("resize", placerChandelles);
+meches.forEach(m => gsap.set(m.fl, { scale: 0, opacity: 0 }));
+let flammeEnMain = false, frotte = 0, dernierX = null, nbAllumees = 0;
+function demarrerChandelles() {
+  placerChandelles();
+  gsap.from("#s-chandelles .haut > *", { opacity: 0, y: -16, duration: 1.4, stagger: .3 });
+  gsap.from("#boite", { opacity: 0, y: 40, rotation: -6, duration: 1.2, delay: .6, ease: "back.out(1.4)" });
+  gsap.from("#consigne", { opacity: 0, duration: 1, delay: 1.1 });
+  gsap.to("#consigne .fleche", { x: 14, duration: .9, yoyo: true, repeat: -1, ease: "sine.inOut" });
+  allumette.querySelector("video").load();
+}
+// frotter : glisser le doigt d'un côté à l'autre sur la boîte
+const boite = $("#boite");
+boite.addEventListener("pointerdown", e => { dernierX = e.clientX; boite.setPointerCapture(e.pointerId); });
+boite.addEventListener("pointermove", e => {
+  if (dernierX === null || flammeEnMain) return; frotte += Math.abs(e.clientX - dernierX); dernierX = e.clientX;
+  gsap.to(boite, { rotation: (Math.random() - .5) * 4, duration: .08 });
+  if (Math.random() < .3) Son.tock();
+  if (frotte > 120) enflammer(e.clientX, e.clientY);
+});
+boite.addEventListener("pointerup", () => { dernierX = null; gsap.to(boite, { rotation: 0, duration: .3 }); });
+boite.addEventListener("click", e => { e.stopPropagation(); if (!flammeEnMain) { frotte += 45; gsap.fromTo(boite, { x: -6 }, { x: 0, duration: .3, ease: "elastic.out(1,.3)" }); Son.tock(); if (frotte > 120) { const r = boite.getBoundingClientRect(); enflammer(r.left + r.width / 2, r.top); } } });
+let mainX = 0, mainY = 0;
+function enflammer(x, y) {
+  if (flammeEnMain) return; flammeEnMain = true; Son.frotte(); vibrer(20);
+  const r = boite.getBoundingClientRect(); Braises.burst(r.right - 20, r.top + r.height / 2, 30, "255,200,120");
+  allumette.querySelector("video").play().catch(() => {});
+  mainX = innerWidth / 2; mainY = innerHeight * .62; poserAllumette(mainX, mainY);
+  gsap.to(allumette, { opacity: 1, duration: .4 });
+  gsap.to("#boite", { opacity: .0, y: 30, duration: .8, delay: .3 });
+  gsap.to("#consigne .fleche", { opacity: 0, duration: .3 });
+  changerConsigne(T.allumer);
+  gsap.to("#s-chandelles .fond", { filter: "brightness(.55) saturate(.9)", duration: 1 });
+}
+function changerConsigne(t) { gsap.to("#consigne-t", { opacity: 0, duration: .3, onComplete() { $("#consigne-t").textContent = t; gsap.to("#consigne-t", { opacity: 1, duration: .5 }); } }); }
+function poserAllumette(x, y) { mainX = x; mainY = y; gsap.set(allumette, { x: x - 6, y: y - 6, rotation: -14 }); }
+scC.addEventListener("pointermove", e => {
+  if (!flammeEnMain) return; poserAllumette(e.clientX, e.clientY - 70);
+  meches.forEach(m => { if (!m.allumee && Math.hypot(m.pos.x - e.clientX, m.pos.y - (e.clientY - 70)) < 34) allumer(m); });
+});
+scC.addEventListener("click", e => {
+  if (!flammeEnMain || e.target.closest(".passer")) return;
+  // toucher près d'une chandelle : l'allumette s'y rend
+  let best = null, dmin = 1e9; meches.forEach(m => { if (m.allumee) return; const d = Math.hypot(m.pos.x - e.clientX, m.pos.y - e.clientY); if (d < dmin) { dmin = d; best = m; } });
+  if (best && dmin < innerWidth * .3) porterA(best);
+});
+function porterA(m) {
+  if (m.allumee) return;
+  gsap.to(allumette, { x: m.pos.x - 6, y: m.pos.y - 6, duration: .45, ease: "power2.inOut", onComplete: () => allumer(m) });
+}
+function allumer(m) {
+  if (m.allumee) return; m.allumee = true; nbAllumees++;
+  Son.allume(); vibrer(12); m.fl.play().catch(() => {});
+  Braises.burst(m.pos.x, m.pos.y, 18, "255,200,120", .6);
+  gsap.to(m.fl, { scale: 1, opacity: 1, duration: .9, ease: "back.out(2)" });
+  gsap.to(m.lu, { opacity: 1, duration: 1.4 });
+  gsap.fromTo(m.lu, { scale: .9 }, { scale: 1.06, duration: .18, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 1 });
+  // la pièce de date s'embrase dans la pierre, de gauche à droite
+  const feu = m.pc.querySelectorAll(".feu, .halo");
+  gsap.fromTo(feu, { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 1.1, delay: .2, ease: "power2.out", onComplete() { m.pc.classList.add("vive"); } });
+  gsap.fromTo(m.pc, { scale: 1 }, { scale: 1.06, duration: .25, yoyo: true, repeat: 1, delay: .2 });
+  const r = m.pc.getBoundingClientRect(); setTimeout(() => Braises.burst(r.left + r.width / 2, r.top + r.height / 2, 22, "255,170,70", .7), 350);
+  gsap.to("#s-chandelles .fond", { filter: `brightness(${.55 + nbAllumees * .14}) saturate(${.9 + nbAllumees * .05})`, duration: 1.2 });
+  if (nbAllumees === 3) {
+    scC.dataset.fini = 1; flammeEnMain = false;
+    gsap.to(allumette, { opacity: 0, y: "+=40", duration: .8, delay: .3 });
+    changerConsigne(T.jour_fixe); Son.revele(); Braises.intensite = 1;
+    setTimeout(() => aller("#s-danse", demarrerDanse), 2600);
+  }
+}
+
+/* =========================================================
+   2b. LA DANSE
+   ========================================================= */
+const vDanse = $("#v-danse");
+function demarrerDanse() {
+  vDanse.src = "assets/danse.mp4"; vDanse.play().catch(() => {});
+  const vf = $("#v-danse-fond"); if (getComputedStyle(vf).display !== "none") { vf.src = "assets/danse.mp4"; vf.play().catch(() => {}); }
+  Braises.intensite = .6;
+  const noms = $("#s-danse .noms");
+  gsap.from(noms, { opacity: 0, y: -20, scale: .94, duration: 1.8, ease: "power3.out" });
+  gsap.from("#s-danse .date", { opacity: 0, letterSpacing: ".6em", duration: 1.8, delay: .5 });
+  gsap.from("#s-danse .bas > *", { opacity: 0, y: 20, duration: 1, stagger: .2, delay: 1.2 });
+}
+$("#go-torche").addEventListener("click", () => aller("#s-torche", demarrerTorche));
+
+/* =========================================================
+   3. LA TORCHE ET LA CARTE
+   ========================================================= */
+const nuit = $("#nuit"), nx = nuit.getContext("2d"), torche = $("#torche");
+let tx = 0, ty = 0, cibleX = 0, cibleY = 0, lieuTrouve = false, enTorche = false, revele = 0, tempsChateau = 0;
+function tailleNuit() { const D = Math.min(devicePixelRatio || 1, 2); nuit.width = innerWidth * D; nuit.height = innerHeight * D; nuit._D = D; }
+tailleNuit(); addEventListener("resize", tailleNuit);
+function demarrerTorche() {
+  enTorche = true; Son.torche(true); torche.play().catch(() => {});
+  tx = cibleX = innerWidth * .5; ty = cibleY = innerHeight * .78;
+  gsap.from("#s-torche .haut > *", { opacity: 0, y: -14, duration: 1.2, stagger: .25 });
+  // petite démonstration : la torche bouge seule tant qu'on ne touche pas
+  demo = gsap.to({ t: 0 }, { t: 1, duration: 3.2, repeat: -1, yoyo: true, ease: "sine.inOut", onUpdate() { const k = this.targets()[0].t; cibleX = innerWidth * (.3 + .4 * k); cibleY = innerHeight * (.74 - .05 * Math.sin(k * 3.14)); } });
+  requestAnimationFrame(boucleTorche);
+}
+let demo;
+$("#s-torche").addEventListener("pointerdown", e => { if (demo) { demo.kill(); demo = null; } suivre(e); });
+$("#s-torche").addEventListener("pointermove", e => { if (demo) { demo.kill(); demo = null; } suivre(e); });
+function suivre(e) { if (lieuTrouve) return; cibleX = e.clientX; cibleY = e.clientY - 90; }
+function boucleTorche(t) {
+  if (!enTorche) return; requestAnimationFrame(boucleTorche);
+  tx += (cibleX - tx) * .18; ty += (cibleY - ty) * .18;
+  const D = nuit._D, W = nuit.width, H = nuit.height;
+  const R = Math.min(innerWidth, innerHeight) * (.3 + .02 * Math.sin(t / 90) + .015 * Math.sin(t / 37));
+  nx.globalCompositeOperation = "source-over"; nx.clearRect(0, 0, W, H);
+  nx.fillStyle = `rgba(5,4,8,${.965 * (1 - revele)})`; nx.fillRect(0, 0, W, H);
+  if (revele < 1) {
+    nx.globalCompositeOperation = "destination-out";
+    const gr = nx.createRadialGradient(tx * D, ty * D, 0, tx * D, ty * D, R * D);
+    gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(.55, "rgba(0,0,0,.85)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    nx.fillStyle = gr; nx.beginPath(); nx.arc(tx * D, ty * D, R * D, 0, 6.283); nx.fill();
+    nx.globalCompositeOperation = "source-over";
+    // teinte chaude de la flamme
+    const g2 = nx.createRadialGradient(tx * D, ty * D, 0, tx * D, ty * D, R * D * .9);
+    g2.addColorStop(0, "rgba(255,150,60,.16)"); g2.addColorStop(1, "rgba(255,120,40,0)"); nx.fillStyle = g2; nx.fillRect(0, 0, W, H);
+  }
+  const tw = 104, th = tw * 648 / 264; torche.style.transform = `translate3d(${tx - tw * .55}px,${ty - R * .42 - th * .96}px,0) rotate(${(cibleX - tx) * .08}deg)`;
+  if (!lieuTrouve) {
+    const c = cover(...CONFIG.reperes.chateau);
+    if (Math.hypot(c.x - tx, c.y - ty) < Math.min(innerWidth, innerHeight) * .17) { tempsChateau += 16; if (tempsChateau > 450) trouverLieu(); } else tempsChateau = Math.max(0, tempsChateau - 8);
+  }
+}
+function dessinerTrace() {
+  const svg = $("#trace"), q = $("#quete"); svg.setAttribute("width", q.clientWidth); svg.setAttribute("height", q.clientHeight);
+  Object.assign(svg.style, { left: 0, top: 0 });
+  const pts = CONFIG.reperes.trajet.map(p => cover(...p));
+  let d = `M${pts[0].x} ${pts[0].y}`; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; d += ` Q${a.x} ${a.y} ${(a.x + b.x) / 2} ${(a.y + b.y) / 2}`; } d += ` T${pts.at(-1).x} ${pts.at(-1).y}`;
+  const c = cover(...CONFIG.reperes.chateau);
+  svg.innerHTML = `<defs><filter id="lu"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <path d="${d}" fill="none" stroke="#ffcf7a" stroke-width="7" opacity=".45" filter="url(#lu)"/>
+    <path id="chemin" d="${d}" fill="none" stroke="#7a1424" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="2 9"/>
+    <circle cx="${c.x}" cy="${c.y}" r="46" fill="none" stroke="#ffd58a" stroke-width="2" opacity=".9" id="anneau"/>`;
+  return svg.querySelector("#chemin");
+}
+function trouverLieu() {
+  if (lieuTrouve) return; lieuTrouve = true; $("#s-torche").dataset.fini = 1; $$(".passer").forEach(b => b.classList.remove("vu"));
+  Son.revele(); vibrer([10, 30, 10]);
+  const c = cover(...CONFIG.reperes.chateau); Braises.burst(c.x, c.y, 50, "255,210,140", .9);
+  gsap.to({ v: 0 }, { v: 1, duration: 2.2, ease: "power2.inOut", onUpdate() { revele = this.targets()[0].v; } });
+  gsap.to(torche, { opacity: 0, duration: 1.2 }); Son.torche(false);
+  const ch = dessinerTrace(); const L = ch.getTotalLength();
+  gsap.to("#trace", { opacity: 1, duration: .6, delay: .8 });
+  gsap.fromTo(ch, { strokeDashoffset: L, strokeDasharray: `2 9` }, { strokeDashoffset: 0, duration: 2.4, delay: 1, ease: "power1.inOut" });
+  gsap.fromTo("#anneau", { scale: .4, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: .9, duration: 1.2, delay: 1.3, ease: "back.out(2)" });
+  gsap.to("#anneau", { scale: 1.12, opacity: .5, duration: 1.2, repeat: -1, yoyo: true, delay: 2.5, transformOrigin: "50% 50%" });
+  gsap.to("#s-torche .haut", { opacity: 0, duration: .8 });
+  gsap.to("#lieu", { opacity: 1, duration: 1.4, delay: 1.6, onStart() { $("#lieu").style.pointerEvents = "auto"; } });
+  gsap.from("#lieu .nom", { scale: .9, letterSpacing: ".1em", duration: 2, delay: 1.6, ease: "power3.out" });
+}
+$("#go-blason").addEventListener("click", e => { e.stopPropagation(); enTorche = false; aller("#s-blason", demarrerBlason); });
+
+/* =========================================================
+   4. LE BLASON
+   ========================================================= */
+const SYMB = {
+  lys: `<path d="M50 6c-7 10-11 20-9 32 1 8 6 13 9 18 3-5 8-10 9-18 2-12-2-22-9-32z"/><path d="M38 58c-6-14-20-20-30-12-6 5-4 15 5 15 6 0 8-6 4-9 8-1 14 6 16 14z"/><path d="M62 58c6-14 20-20 30-12 6 5 4 15-5 15-6 0-8-6-4-9-8-1-14 6-16 14z"/><rect x="30" y="57" width="40" height="8" rx="3"/><path d="M45 65h10l-1 12c-1 7 2 12 6 16H40c4-4 7-9 6-16z"/>`,
+  etoile: `<path d="M50 4l11 33h35L68 58l11 34-29-21-29 21 11-34L4 37h35z"/>`,
+  tour: `<path d="M22 94V40h-6V14h12v10h10V14h12v10h10V14h12v26h-6v54H60V74a10 10 0 0 0-20 0v20z"/><rect x="44" y="44" width="12" height="16" rx="6" fill="rgba(0,0,0,.35)"/>`,
+  cerf: `<path d="M50 90c-8 0-13-7-13-16 0-6 2-11 4-15l-8-6c-4 1-9 0-11-3 4 0 8 0 11-2l-5-6c-3-4-9-6-13-12-3-5-3-12 0-18 1 6 4 11 8 13-2-5-1-10 2-14 0 6 2 11 6 14 0-4 1-8 4-11 0 5 1 10 4 13l3 4 8 6h10l8-6 3-4c3-3 4-8 4-13 3 3 4 7 4 11 4-3 6-8 6-14 3 4 4 9 2 14 4-2 7-7 8-13 3 6 3 13 0 18-4 6-10 8-13 12l-5 6c3 2 7 2 11 2-2 3-7 4-11 3l-8 6c2 4 4 9 4 15 0 9-5 16-13 16z"/>`,
+  lion: `<path d="M50 6l6 9 10-5 2 11 11-1-3 11 10 5-8 8 7 8-10 4 2 11-11-1-2 11-10-5-6 9-6-9-10 5-2-11-11 1 2-11-10-4 7-8-8-8 10-5-3-11 11 1 2-11 10 5z"/><circle cx="50" cy="50" r="22" fill="rgba(0,0,0,.28)"/><path d="M40 44a4 4 0 1 1 0 .1M60 44a4 4 0 1 1 0 .1" fill="rgba(0,0,0,.6)"/><path d="M50 52l-6 6h12z" fill="rgba(0,0,0,.6)"/><path d="M44 63c4 3 8 3 12 0" stroke="rgba(0,0,0,.6)" stroke-width="2.4" fill="none"/>`
+};
+const NOMS_SYMB = { lion: "Le lion", lys: "La fleur de lys", cerf: "Le cerf", etoile: "L'étoile", tour: "La tour" };
+const choixBlason = memoire.get("blason") || { c: 0, s: "lys" };
+function remplirEcu(el, petit) {
+  const [nom, coul] = CONFIG.blason.couleurs[choixBlason.c];
+  const fill = choixBlason.c === 3 ? "#f4efe6" : "url(#orG" + (petit ? "p" : "") + ")";
+  el.innerHTML = `<img src="assets/ecu.webp" alt=""><div class="peinture" style="background-color:${coul}"></div>
+    <div class="meuble"><svg viewBox="0 0 100 100"><defs><linearGradient id="orG${petit ? "p" : ""}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c2"/><stop offset=".45" stop-color="#e3bf6c"/><stop offset="1" stop-color="#94692a"/></linearGradient></defs><g fill="${fill}">${SYMB[choixBlason.s]}</g></svg></div>
+    <div class="reflet"></div>`;
+}
+function demarrerBlason() {
+  const tz = $("#teintes"), sy = $("#symboles");
+  tz.innerHTML = CONFIG.blason.couleurs.map(([n, c], i) => `<button class="teinte${i === choixBlason.c ? " choisi" : ""}" data-i="${i}" aria-label="${n}" style="background:${c}"></button>`).join("");
+  sy.innerHTML = CONFIG.blason.symboles.map(s => `<button class="symb${s === choixBlason.s ? " choisi" : ""}" data-s="${s}" aria-label="${NOMS_SYMB[s]}"><svg viewBox="0 0 100 100">${SYMB[s]}</svg></button>`).join("");
+  remplirEcu($("#ecu"));
+  gsap.from("#s-blason .haut > *", { opacity: 0, y: -14, duration: 1.2, stagger: .2 });
+  gsap.from("#scene-ecu", { opacity: 0, scale: .7, rotationY: 120, duration: 1.8, ease: "power3.out", delay: .3 });
+  gsap.from("#choix-ecu > *", { opacity: 0, y: 20, duration: .9, stagger: .1, delay: .8 });
+}
+$("#teintes").addEventListener("click", e => { const b = e.target.closest(".teinte"); if (!b) return; choixBlason.c = +b.dataset.i; majEcu(b, ".teinte"); });
+$("#symboles").addEventListener("click", e => { const b = e.target.closest(".symb"); if (!b) return; choixBlason.s = b.dataset.s; majEcu(b, ".symb"); });
+function majEcu(b, sel) {
+  $$(sel).forEach(x => x.classList.remove("choisi")); b.classList.add("choisi"); memoire.set("blason", choixBlason); Son.choix();
+  gsap.timeline().to("#ecu", { rotationY: 90, duration: .22, ease: "power2.in", onComplete: () => remplirEcu($("#ecu")) }).to("#ecu", { rotationY: 0, duration: .5, ease: "back.out(2)" });
+  const r = $("#scene-ecu").getBoundingClientRect(); Braises.burst(r.left + r.width / 2, r.top + r.height / 2, 16, "255,215,150", .5);
+}
+// inclinaison : le doigt, ou le téléphone
+function incliner(rx, ry) { gsap.to("#ecu", { rotationX: rx, rotationY: ry, duration: .6, ease: "power2.out", overwrite: "auto" });
+  const e = $("#ecu .reflet"); if (e) { e.style.setProperty("--rx", 50 + ry * 2 + "%"); e.style.setProperty("--ry", 40 - rx * 2 + "%"); } }
+$("#s-blason").addEventListener("pointermove", e => { if (sceneActive.id !== "s-blason") return; incliner((e.clientY / innerHeight - .45) * -22, (e.clientX / innerWidth - .5) * 28); });
+addEventListener("deviceorientation", e => { if (sceneActive.id === "s-blason" && e.gamma != null) incliner(Math.max(-18, Math.min(18, (e.beta - 45) * -.5)), Math.max(-20, Math.min(20, e.gamma * .7))); });
+$("#go-epreuves").addEventListener("click", () => {
+  remplirEcu($("#insigne"), true);
+  const r = $("#scene-ecu").getBoundingClientRect(), i = $("#insigne").getBoundingClientRect();
+  const clone = $("#ecu").cloneNode(true); clone.id = ""; Object.assign(clone.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", zIndex: 80, transform: "none" }); document.body.append(clone);
+  Son.choix(); vibrer(10);
+  gsap.to(clone, { left: i.left, top: i.top, width: i.width, height: i.height, duration: 1.1, ease: "power3.inOut", onComplete() { clone.remove(); gsap.to("#insigne", { opacity: 1, duration: .3 }); } });
+  aller("#s-epreuves", demarrerEpreuves);
+});
+
+/* =========================================================
+   5. LES ÉPREUVES
+   ========================================================= */
+const reponses = memoire.get("reponses") || {};
+let epreuve = -1;
+function demarrerEpreuves() { montrerEpreuve(0); }
+function montrerEpreuve(n) {
+  const anc = $$(".epreuve")[epreuve], nv = $$(".epreuve")[n];
+  if (anc) gsap.to(anc, { opacity: 0, x: -40, duration: .5, ease: "power2.in", onComplete() { anc.style.visibility = "hidden"; } });
+  gsap.set(nv, { visibility: "visible" });
+  gsap.fromTo(nv, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .8, delay: anc ? .35 : .2, ease: "power3.out" });
+  gsap.from(nv.querySelectorAll(".options > *, .champ:not(.cache), .btn"), { opacity: 0, y: 18, duration: .6, stagger: .08, delay: anc ? .6 : .4 });
+  $$("#progres b").forEach((b, i) => b.style.transform = `scaleX(${i < n ? 1 : i === n ? .5 : 0})`);
+  epreuve = n;
+}
+$("#s-epreuves").addEventListener("click", e => {
+  const o = e.target.closest(".opt"); if (o) {
+    const q = o.dataset.q; o.parentNode.querySelectorAll(".opt").forEach(x => x.classList.toggle("choisi", x === o)); reponses[q] = o.dataset.v; Son.choix(); vibrer(8);
+    const r = o.getBoundingClientRect(); Braises.burst(r.left + r.width / 2, r.top + r.height / 2, 14, "255,210,150", .5);
+    if (q === "presence") { reponses.nom = $("#nom-invite").value.trim(); setTimeout(() => o.dataset.v === "oui" ? montrerEpreuve(1) : allerSerment(), 650); }
+    if (q === "ecuyer") { const c = $("#ecuyers"); c.classList.toggle("cache", o.dataset.v !== "accompagne"); if (o.dataset.v === "accompagne" && !$("#ecuyers-liste").children.length) ajouterEcuyer(); }
+    return;
+  }
+  const s = e.target.closest("[data-suite]"); if (s) { Son.tock(); if (s.dataset.suite === "serment") allerSerment(); else montrerEpreuve(+s.dataset.suite); }
+});
+// une ligne par personne : prénom nom + adulte / enfant ; « + Ajouter » autant de fois que voulu
+function ajouterEcuyer() {
+  const l = document.createElement("div"); l.className = "ecuyer";
+  l.innerHTML = `<input class="champ" placeholder="${T.ecuyer_nom}"><div class="age"><button type="button" class="choisi" data-a="adulte">${T.adulte}</button><button type="button" data-a="enfant">${T.enfant}</button></div><button type="button" class="ote" aria-label="Retirer">×</button>`;
+  $("#ecuyers-liste").append(l); gsap.from(l, { opacity: 0, y: 12, duration: .5, ease: "power2.out" });
+  l.querySelector("input").focus({ preventScroll: true });
+}
+$("#ajout-ecuyer").addEventListener("click", e => { e.stopPropagation(); Son.choix(); ajouterEcuyer(); });
+$("#ecuyers-liste").addEventListener("click", e => {
+  const a = e.target.closest(".age button"); if (a) { e.stopPropagation(); a.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("choisi", x === a)); Son.tock(); return; }
+  const x = e.target.closest(".ote"); if (x) { e.stopPropagation(); const l = x.closest(".ecuyer"); gsap.to(l, { opacity: 0, height: 0, duration: .3, onComplete() { l.remove(); } }); }
+});
+function lireEcuyers() {
+  return $$("#ecuyers-liste .ecuyer").map(l => ({ nom: l.querySelector("input").value.trim(), age: l.querySelector(".age .choisi").dataset.a })).filter(p => p.nom);
+}
+function allerSerment() {
+  reponses.nom = reponses.nom || $("#nom-invite").value.trim();
+  reponses.allergies = $("#allergies").value.trim(); reponses.compagnie = lireEcuyers(); reponses.chanson = $("#chanson").value.trim();
+  memoire.set("reponses", reponses);
+  aller("#s-serment", demarrerSerment);
+}
+
+/* =========================================================
+   6. LE SERMENT
+   ========================================================= */
+const PLATS = { viande: "viande rôtie", poisson: "poisson de rivière", jardin: "festin du jardin" };
+const sig = $("#signature"), sx = sig.getContext("2d"); let signe = false;
+function demarrerSerment() {
+  remplirEcu($("#mini-ecu"), true);
+  const oui = reponses.presence !== "non", nom = reponses.nom || invite || "";
+  const lignes = [];
+  if (nom) lignes.push(`Moi, <b>${esc(nom)}</b>,`);
+  if (oui) {
+    lignes.push(`je serai au banquet du <b>${T.date_longue.toLowerCase()}</b>`);
+    if (reponses.plat) lignes.push(`et goûterai au <b>${PLATS[reponses.plat]}</b>${reponses.allergies ? " (" + esc(reponses.allergies) + ")" : ""}`);
+    if (reponses.ecuyer === "accompagne") { const c = reponses.compagnie || []; const noms = c.map(p => esc(p.nom) + (p.age === "enfant" ? " (enfant)" : "")); lignes.push(noms.length ? `accompagné de <b>${noms.length > 1 ? noms.slice(0, -1).join(", ") + " et " + noms.at(-1) : noms[0]}</b>.` : "accompagné de ma compagnie."); } else if (reponses.ecuyer) lignes.push("et viendrai seul.");
+  } else lignes.push("je ne pourrai hélas être des vôtres.");
+  $("#recap").innerHTML = lignes.join("<br>");
+  $("#jure").textContent = oui ? T.jure_oui : T.jure_non;
+  const D = Math.min(devicePixelRatio || 1, 2); sig.width = sig.clientWidth * D; sig.height = sig.clientHeight * D; sx.scale(D, D);
+  sx.lineCap = sx.lineJoin = "round"; sx.strokeStyle = "#2b170c";
+  gsap.from("#serment > *", { opacity: 0, y: 12, duration: .9, stagger: .12, delay: .3 });
+  gsap.from("#sceller", { opacity: 0, y: 20, duration: 1, delay: 1 });
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let enTrait = false, px, py, pt;
+sig.addEventListener("pointerdown", e => { enTrait = true; sig.setPointerCapture(e.pointerId); const r = sig.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; pt = performance.now(); });
+sig.addEventListener("pointermove", e => {
+  if (!enTrait) return; const r = sig.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = performance.now();
+  const v = Math.hypot(x - px, y - py) / Math.max(1, t - pt); sx.lineWidth = Math.max(1.2, 3.6 - v * 1.6);
+  sx.beginPath(); sx.moveTo(px, py); sx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); sx.lineTo(x, y); sx.stroke();
+  px = x; py = y; pt = t; signe = true;
+});
+addEventListener("pointerup", () => enTrait = false);
+$("#effacer").addEventListener("click", () => { sx.clearRect(0, 0, sig.width, sig.height); signe = false; });
+$("#btn-sceller").addEventListener("click", () => {
+  if (!signe) { gsap.fromTo("#signature", { x: -6 }, { x: 0, duration: .5, ease: "elastic.out(1,.3)" }); gsap.fromTo("#jure", { color: "#a3243a" }, { color: "#3b1a12", duration: 1.2 }); vibrer([10, 40, 10]); return; }
+  sceller();
+});
+function sceller() {
+  $("#cachet-symb").innerHTML = SYMB[choixBlason.s];
+  reponses.signature = sig.toDataURL("image/png"); reponses.blason = { ...choixBlason }; reponses.date = new Date().toISOString();
+  memoire.set("reponses", reponses); envoyer();
+  gsap.to("#sceller", { opacity: 0, y: 20, duration: .4 });
+  const tl = gsap.timeline();
+  tl.set("#cachet", { opacity: 1, scale: 3.2, rotation: -25, filter: "blur(6px)" })
+    .to("#cachet", { scale: 1, rotation: -6, filter: "blur(0px)", duration: .55, ease: "power4.in" })
+    .add(() => { Son.sceau(); vibrer([30, 30, 60]); const r = $("#cachet").getBoundingClientRect(); Braises.burst(r.left + r.width / 2, r.top + r.height / 2, 90, "255,205,120", 1.3);
+      gsap.fromTo("#quete", { y: 6 }, { y: 0, duration: .6, ease: "elastic.out(1,.25)" }); gsap.to("#flash", { opacity: .7, duration: .15, yoyo: true, repeat: 1 }); })
+    .to("#cachet", { scale: 1.04, duration: .12, yoyo: true, repeat: 1 })
+    .add(() => Son.cloches(), "+=.2")
+    .to("#serment", { y: -30, duration: 1, ease: "power2.inOut" }, "-=.1")
+    .to("#cachet", { y: -30, duration: 1, ease: "power2.inOut" }, "<")
+    .to("#scelle", { opacity: 1, duration: 1, onStart() { $("#scelle").style.pointerEvents = "auto"; } }, "-=.4")
+    .from("#scelle > *", { y: 16, stagger: .15, duration: .8 }, "<");
+}
+async function envoyer() {
+  if (!CONFIG.collecte.url) return;
+  try { await fetch(CONFIG.collecte.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ invite, ...reponses }) }); } catch (e) {}
+}
+$("#go-suite").addEventListener("click", ouvrirSuite);
+
+/* =========================================================
+   7. LA SUITE EN DÉFILEMENT
+   ========================================================= */
+function ouvrirSuite() {
+  Son.tock(); Son.musique("douce"); Braises.intensite = .35;
+  gsap.to("#quete", { opacity: 0, scale: 1.04, filter: "blur(10px)", duration: 1.4, ease: "power2.inOut", onComplete() {
+    $("#quete").style.display = "none"; document.documentElement.classList.remove("quete"); scrollTo(0, 0);
+    gsap.fromTo("#suite", { opacity: 0 }, { opacity: 1, duration: 1.2 });
+    construireSuite();
+  } });
+}
+let suiteFaite = false;
+function construireSuite() {
+  if (suiteFaite) return; suiteFaite = true;
+  if (!$("#insigne").innerHTML) remplirEcu($("#insigne"), true);
+  gsap.to("#insigne", { opacity: 1, duration: .6 });
+  $("#moments").innerHTML = CONFIG.mariage.programme.map(m => `<div class="moment"><div class="photo reveler"><img src="${m.image}" alt="" data-par></div>
+    <div class="heure or-texte reveler">${m.heure}</div><h3 class="reveler">${m.titre}</h3><p class="reveler">${m.texte}</p></div>`).join("");
+  $("#couleurs").innerHTML = CONFIG.mariage.couleurs.map(c => `<i style="background:${c}"></i>`).join("");
+  $("#auberges").innerHTML = CONFIG.mariage.auberges.map(([n, d]) => `<li class="reveler">${n}<small>${d}</small></li>`).join("");
+  $("#musique-t").textContent = reponses.chanson ? T.musique_choix.replace("{c}", reponses.chanson) : T.musique;
+  // apparitions
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target);
+    gsap.to(e.target, { opacity: 1, y: 0, duration: 1.2, ease: "power3.out", delay: (e.target.dataset.d || 0) * 1 }); } }), { rootMargin: "0px 0px -8% 0px" });
+  $$(".reveler").forEach((el, i) => { const sib = [...el.parentNode.children].filter(c => c.classList.contains("reveler")); el.dataset.d = (sib.indexOf(el) * .12).toFixed(2); io.observe(el); });
+  // parallaxe des images
+  $$("[data-par]").forEach(img => gsap.fromTo(img, { yPercent: -9 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: img.parentNode, start: "top bottom", end: "bottom top", scrub: true } }));
+  // la plume tombe au fil du défilement
+  const plume = $("#plume"); plume.load();
+  gsap.to(plume, { opacity: .5, duration: 1.5, delay: .8 });
+  let cible = 0, cur = 0;
+  ScrollTrigger.create({ trigger: "#suite", start: "top top", end: "bottom bottom", onUpdate: s => cible = s.progress });
+  (function pl() { requestAnimationFrame(pl); if (!plume.duration) return; cur += (cible - cur) * .12; const t = Math.min(plume.duration - .05, cur * plume.duration); if (Math.abs(plume.currentTime - t) > .03) plume.currentTime = t; })();
+  // compte à rebours
+  const fin = new Date(CONFIG.mariage.debut).getTime();
+  (function rb() { const d = Math.max(0, fin - Date.now()), v = { j: Math.floor(d / 864e5), h: String(Math.floor(d / 36e5) % 24).padStart(2, "0"), m: String(Math.floor(d / 6e4) % 60).padStart(2, "0"), s: String(Math.floor(d / 1e3) % 60).padStart(2, "0") };
+    for (const k in v) $$(`#r-${k}, .r-${k}`).forEach(e => e.textContent = v[k]); setTimeout(rb, 1000); })();
+  ScrollTrigger.refresh();
+}
+
+/* =========================================================
+   PASSER UNE ÉTAPE (aucun blocage possible)
+   ========================================================= */
+$$(".passer").forEach(b => b.addEventListener("click", e => {
+  e.stopPropagation(); b.classList.remove("vu"); Son.demarrer();
+  const k = b.dataset.passer;
+  if (k === "sceau") { if (!sceauBrise) { sceauBrise = true; gsap.to(["#cible", "#appel-sceau", "#haut-sceau"], { opacity: 0, duration: .5 }); } vOuv.pause(); finOuverture(); }
+  if (k === "chandelles") { if (!flammeEnMain && nbAllumees === 0) enflammer(innerWidth / 2, innerHeight / 2); meches.forEach((m, i) => setTimeout(() => allumer(m), 400 + i * 500)); }
+  if (k === "torche") trouverLieu();
+}));
+window.__bq = { CONFIG, cover, aller, demarrerEpreuves };
+}
+</script>
+</body>
+</html>

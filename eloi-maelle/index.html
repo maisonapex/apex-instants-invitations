@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16182B">
+<title>Éloi & Maëlle · 26 juin 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16182B;--paper:#F4EEE3;--cream:#FBF7F0;--blue:#2E4BD8;--coral:#EE7A5F;--sun:#F5B83D;--rose:#F3C9BE;--sea:#BFD7EA;--g:clamp(20px,5vw,72px);
+--d:"Bricolage Grotesque",system-ui,sans-serif;--s:"Instrument Serif",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{font:400 16px/1.55 var(--d);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden;height:100svh}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit}
+em,.it{font-family:var(--s);font-style:italic;font-weight:400}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--cream);color:var(--ink);font-weight:600;font-size:13px;letter-spacing:.02em;box-shadow:0 2px 0 var(--ink)}
+.chip.dark{background:var(--ink);color:var(--paper);box-shadow:none}
+.chip.sun{background:var(--sun)}
+.chip.coral{background:var(--coral);color:#fff;box-shadow:0 2px 0 var(--ink)}
+.kick{font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.h2{font-weight:800;font-size:clamp(44px,9vw,112px);line-height:.9;letter-spacing:-.035em}
+.h2 em{letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:600;font-size:15px;transition:transform .2s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn svg{width:18px;height:18px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--g)}
+
+/* ===== OUVERTURE (vidéo du sceau) ===== */
+#gate{position:fixed;inset:0;z-index:100;background:#1a1410;overflow:hidden}
+#gate video,#gate .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#gate .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55));pointer-events:none;transition:opacity .8s}
+#gate .top{position:absolute;top:max(18px,env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:3;transition:opacity .4s}
+#gate .hit{position:absolute;left:50%;top:50%;width:min(56vw,56vh);height:min(56vw,56vh);transform:translate(-50%,-50%);border-radius:50%;z-index:3;cursor:pointer}
+#gate .hit:before{content:"";position:absolute;inset:18%;border-radius:50%;border:3px solid rgba(255,255,255,.85);animation:pulse2 1.8s ease-out infinite}
+@keyframes pulse2{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.5);opacity:0}}
+#gate .ask{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));text-align:center;z-index:3;color:#fff;padding:0 20px;transition:opacity .4s}
+#gate .ask b{display:block;font-weight:800;font-size:clamp(30px,7vw,54px);line-height:1;letter-spacing:-.025em;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+#gate .ask .chip{margin-top:14px}
+.tapme{position:absolute;left:50%;top:calc(50% - min(28vw,28vh) - 6px);z-index:4;pointer-events:none;font-weight:800;font-size:15px;color:var(--ink);background:var(--sun);padding:9px 15px;border-radius:999px;box-shadow:0 2px 0 var(--ink);transform:translate(-50%,-50%) rotate(-5deg);white-space:nowrap;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-62%) rotate(-2deg)}}
+#gate .card{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#2a2420;padding:0 8vw;opacity:0;pointer-events:none}
+#gate .card .a{font-family:var(--s);font-style:italic;font-size:clamp(18px,3.4vmin,30px)}
+#gate .card .n{font-weight:800;font-size:clamp(56px,13vmin,140px);line-height:.86;letter-spacing:-.045em;margin:10px 0 6px}
+#gate .card .n em{color:#b07a2a;font-size:.8em}
+#gate .card .d{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+#gate .card .d .chip{box-shadow:0 2px 0 #2a2420}
+#gate .go{position:absolute;left:50%;bottom:max(30px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;opacity:0;pointer-events:none;box-shadow:0 4px 0 var(--sun)}
+#gate.ended .go{pointer-events:auto}
+
+/* ===== UI fixe ===== */
+#bar{position:fixed;top:0;left:0;height:4px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--sun);z-index:60}
+nav{position:fixed;top:0;left:0;right:0;z-index:55;display:flex;justify-content:space-between;align-items:center;padding:14px var(--g);pointer-events:none}
+nav>*{pointer-events:auto}
+.mono{font-weight:800;font-size:18px;background:var(--cream);padding:7px 12px;border-radius:999px;box-shadow:0 2px 0 var(--ink)}
+.navr{display:flex;gap:8px}
+#snd{width:40px;height:40px;border-radius:50%;background:var(--cream);box-shadow:0 2px 0 var(--ink);display:grid;place-items:center}
+#snd svg{width:18px;height:18px}
+#snd .bars{display:flex;gap:2px;align-items:flex-end;height:14px}
+#snd .bars i{width:3px;background:var(--ink);border-radius:2px;height:4px}
+#snd.on .bars i{animation:eq .8s ease-in-out infinite alternate}
+#snd.on .bars i:nth-child(2){animation-delay:.2s}#snd.on .bars i:nth-child(3){animation-delay:.4s}
+@keyframes eq{to{height:14px}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:120}
+.toast{position:fixed;left:50%;bottom:24px;z-index:130;transform:translate(-50%,calc(100% + 60px));background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.toast.on{transform:translate(-50%,0)}
+
+/* ===== FILM AU SCROLL ===== */
+.film{position:relative;height:520svh;background:var(--ink)}
+.film .stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.film canvas{position:absolute;inset:0;width:100%;height:100%}
+#filmBg{filter:blur(28px) brightness(.55);transform:scale(1.15)}
+.film .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,30,.55) 0%,rgba(10,12,30,0) 30%,rgba(10,12,30,0) 52%,rgba(10,12,30,.75) 100%);pointer-events:none}
+.beat{position:absolute;left:var(--g);right:var(--g);bottom:max(9svh,60px);color:#fff;opacity:0;text-shadow:0 2px 30px rgba(0,0,0,.55)}
+.beat.top{bottom:auto;top:max(12svh,80px)}
+.beat .big{font-weight:800;font-size:clamp(64px,17vw,190px);line-height:.85;letter-spacing:-.045em}
+.beat .big em{font-size:.9em;color:var(--sun)}
+.beat .mid{font-weight:800;font-size:clamp(40px,10vw,110px);line-height:.92;letter-spacing:-.035em}
+.beat .mid em{color:var(--rose)}
+.beat .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.beat .chips .chip{font-size:15px;padding:10px 16px;text-shadow:none}
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:#fff;font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.9}
+.cue i{width:22px;height:34px;border:2px solid #fff;border-radius:12px;position:relative}
+.cue i:after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;background:#fff;border-radius:2px;animation:cue 1.4s infinite}
+@keyframes cue{to{transform:translateY(10px);opacity:0}}
+@media (min-width:900px){.beat{left:8vw;right:auto;max-width:44vw}.beat.r{left:auto;right:6vw;text-align:right}.beat.r .chips{justify-content:flex-end}}
+
+/* ===== BANDEAU ===== */
+.marquee{background:var(--sun);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);overflow:hidden;white-space:nowrap;padding:14px 0;transform:rotate(-1.5deg);margin:-14px -10px 0;position:relative;z-index:3}
+.marquee .tr{display:inline-flex;gap:28px;font-weight:800;font-size:clamp(22px,4vw,40px);letter-spacing:-.02em;animation:mq 22s linear infinite}
+.marquee .tr span:nth-child(even){font-family:var(--s);font-style:italic;font-weight:400}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ===== LETTRE ===== */
+.letter{padding:clamp(100px,16vh,180px) 0}
+.letter p{font-weight:800;font-size:clamp(32px,6.2vw,74px);line-height:1.04;letter-spacing:-.03em}
+.letter p .w{opacity:.14;transition:opacity .2s}
+.letter p .w.hl{color:var(--blue)}
+.letter p .w.hl2{color:var(--coral)}
+.letter .sig{margin-top:34px;display:flex;align-items:center;gap:14px;font-family:var(--s);font-style:italic;font-size:30px}
+.letter .sig:before{content:"";width:60px;height:2px;background:var(--ink)}
+
+/* ===== HISTOIRE ===== */
+.story{background:var(--ink);color:var(--paper);padding:110px 0 40px;border-radius:36px 36px 0 0}
+.story .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:50px}
+.stack{position:relative}
+.sc{position:sticky;top:12svh;height:76svh;max-height:780px;margin-bottom:8svh;border-radius:28px;overflow:hidden;background:#222;transform-origin:50% 0}
+.sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sc:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,30,0) 35%,rgba(10,12,30,.88));pointer-events:none}
+.sc .tx{position:absolute;left:22px;right:22px;bottom:24px;z-index:2}
+.sc .num{position:absolute;top:18px;left:18px;z-index:2}
+.sc .tag{position:absolute;top:18px;right:18px;z-index:2;transform:rotate(4deg)}
+.sc h3{font-weight:800;font-size:clamp(38px,7vw,84px);line-height:.92;letter-spacing:-.035em;margin:10px 0 12px;color:#fff}
+.sc p{font-size:clamp(16px,1.6vw,19px);max-width:560px;color:#fff;font-weight:600;line-height:1.45}
+@media (min-width:900px){.sc{height:80svh}.sc .tx{left:44px;bottom:44px;right:44px}}
+
+/* ===== GRATTER ===== */
+.scratchsec{padding:120px 0;text-align:center}
+.days{font-weight:800;font-size:clamp(90px,24vw,260px);line-height:.8;letter-spacing:-.06em;color:var(--blue)}
+.days small{display:block;font-size:clamp(20px,3vw,30px);letter-spacing:0;color:var(--ink);margin-top:14px;font-weight:600}
+.ticket{position:relative;max-width:560px;margin:60px auto 0;background:var(--cream);border:2px solid var(--ink);border-radius:26px;box-shadow:8px 8px 0 var(--ink);overflow:hidden;transform:rotate(-1.5deg)}
+.ticket .ph{height:240px;position:relative}
+.ticket .ph img{width:100%;height:100%;object-fit:cover}
+.ticket .ph .chip{position:absolute;left:16px;top:16px}
+.ticket .bd{padding:24px 22px 26px;border-top:2px dashed var(--ink)}
+.scr{position:relative;border-radius:16px;overflow:hidden;background:var(--paper);padding:22px 10px;margin:14px 0}
+.scr .dt{font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1;letter-spacing:-.03em}
+.scr .dt span{display:block;font-size:18px;font-weight:600;margin-top:8px;letter-spacing:0}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .6s}
+.ticket .where{font-weight:600;font-size:15px}
+#cal{margin-top:24px;opacity:0;transform:translateY(10px);transition:.5s;pointer-events:none}
+#cal.on{opacity:1;transform:none;pointer-events:auto}
+
+/* ===== LIEU ===== */
+.lieu{position:relative;height:110svh;overflow:hidden}
+.lieu img{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover;object-position:50% 30%}
+.lieu .t{position:absolute;left:var(--g);right:var(--g);bottom:9svh;z-index:2}
+.lieu .t .h2{color:#fff;text-shadow:0 2px 40px rgba(0,0,0,.5)}
+.lieu:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,30,0) 40%,rgba(10,12,30,.7))}
+
+/* ===== DOMAINE ===== */
+.domaine{padding:110px 0}
+.grid2{display:grid;gap:40px}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr;align-items:center;gap:6vw}}
+.shot{position:relative;border-radius:28px;overflow:hidden;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);aspect-ratio:9/13;background:#ccc}
+.shot svg{position:absolute;inset:0;width:100%;height:100%}
+.hot{cursor:pointer}
+.hot .ring{fill:none;stroke:#fff;stroke-width:5;transform-box:fill-box;transform-origin:center;animation:hp 2s ease-out infinite}
+@keyframes hp{0%{transform:scale(.7);opacity:1}100%{transform:scale(2);opacity:0}}
+.hot .dot{fill:var(--sun);stroke:var(--ink);stroke-width:6;transition:fill .2s}
+.hot.on .dot{fill:var(--coral)}
+.hot text{font:800 44px var(--d);fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.tip{position:absolute;left:14px;right:14px;bottom:14px;background:var(--cream);border:2px solid var(--ink);border-radius:20px;padding:16px 18px;z-index:2;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.tip b{display:block;font-weight:800;font-size:22px;letter-spacing:-.02em}
+.tip span{font-size:15px;font-weight:600}
+.tip.pop{transform:scale(.94)}
+.places{list-style:none;margin:26px 0;display:grid;gap:8px}
+.places button{width:100%;display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;border:2px solid transparent;text-align:left;font-weight:600;font-size:17px;transition:.2s}
+.places button i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sun);border:2px solid var(--ink);display:grid;place-items:center;font-style:normal;font-weight:800}
+.places button.on{border-color:var(--ink);background:var(--cream)}
+.places button.on i{background:var(--coral);color:#fff}
+.addr{background:var(--cream);border:2px solid var(--ink);border-radius:20px;padding:18px 20px;font-weight:800;font-size:20px;line-height:1.25;margin-bottom:16px}
+.addr small{display:block;font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;color:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ===== PARCOURS ===== */
+.parcours{background:var(--sea);padding:110px 0;border-radius:36px}
+.maplbl{font:800 44px var(--d);fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:12px;stroke-linejoin:round}
+.cards{display:grid;gap:12px;margin-top:26px}
+@media (min-width:600px){.cards{grid-template-columns:1fr 1fr}}
+.cardi{background:var(--cream);border:2px solid var(--ink);border-radius:20px;padding:18px;transition:transform .3s}
+.cardi:hover{transform:rotate(-1deg) translateY(-3px)}
+.cardi .ic{width:42px;height:42px;border-radius:12px;background:var(--sun);border:2px solid var(--ink);display:grid;place-items:center;margin-bottom:12px}
+.cardi .ic svg{width:22px;height:22px}
+.cardi b{display:block;font-weight:800;font-size:20px;letter-spacing:-.02em;margin-bottom:4px}
+.cardi p{font-size:15px;line-height:1.45}
+
+/* ===== PROGRAMME ===== */
+.prog{padding:120px 0}
+.tl{display:grid;gap:18px;margin-top:50px}
+.ev{display:grid;grid-template-columns:1fr;border:2px solid var(--ink);border-radius:26px;overflow:hidden;background:var(--cream);box-shadow:6px 6px 0 var(--ink)}
+.ev .im{height:260px;overflow:hidden}
+.ev .im img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s}
+.ev:hover .im img{transform:scale(1.05)}
+.ev .c{padding:22px 22px 26px}
+.ev .hr{font-weight:800;font-size:clamp(56px,10vw,96px);line-height:.85;letter-spacing:-.05em;color:var(--blue)}
+.ev:nth-child(2) .hr{color:var(--coral)}.ev:nth-child(3) .hr{color:#8a5cd6}.ev:nth-child(4) .hr{color:#1f8a6b}
+.ev h3{font-weight:800;font-size:28px;letter-spacing:-.02em;margin:12px 0 6px}
+.ev p{font-size:16px}
+@media (min-width:900px){.tl{grid-template-columns:1fr 1fr}.ev:nth-child(even){transform:translateY(60px)}}
+
+/* ===== RSVP ===== */
+.rsvp{background:var(--ink);color:var(--paper);padding:120px 0 130px;border-radius:36px}
+.form{max-width:680px;margin:50px auto 0;background:var(--cream);color:var(--ink);border-radius:30px;padding:clamp(22px,5vw,44px);border:2px solid var(--paper)}
+.f{margin-bottom:26px}
+.f>label,.f>.l{display:block;font-weight:800;font-size:20px;letter-spacing:-.01em;margin-bottom:10px}
+.f input[type=text],.f textarea{width:100%;border:2px solid var(--ink);border-radius:16px;background:#fff;padding:14px 16px;font:600 17px var(--d);color:var(--ink);outline:none}
+.f input:focus,.f textarea:focus{box-shadow:0 0 0 4px var(--sun)}
+.f textarea{min-height:100px;resize:vertical}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn button{padding:18px 12px;border-radius:18px;border:2px solid var(--ink);background:#fff;font-weight:800;font-size:18px;transition:.2s}
+.yn button.on{background:var(--ink);color:var(--paper);transform:rotate(-1deg)}
+.yn button[data-v=non].on{background:var(--coral);border-color:var(--coral)}
+.people{display:grid;gap:10px}
+.per{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border:2px solid var(--ink);border-radius:18px;background:#fff;position:relative;animation:pin .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pin{from{transform:scale(.9);opacity:0}}
+.per input{width:100%;border:0;border-bottom:2px solid #d9d2c4;padding:8px 4px;font:600 16px var(--d);outline:none;background:transparent}
+.per input:focus{border-color:var(--ink)}
+.per .seg{grid-column:1/-1;display:flex;gap:6px;align-items:center}
+.per .seg button{padding:8px 14px;border-radius:999px;border:2px solid var(--ink);font-weight:700;font-size:14px}
+.per .seg button.on{background:var(--sun)}
+.per .seg .rm{margin-left:auto;border:0;width:34px;height:34px;border-radius:50%;background:var(--paper);font-size:18px;padding:0}
+.per .who{grid-column:1/-1;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--coral)}
+.add{width:100%;padding:16px;border:2px dashed var(--ink);border-radius:18px;font-weight:800;font-size:17px;margin-top:10px;transition:.2s}
+.add:hover{background:var(--sun);border-style:solid}
+.count{font-weight:600;font-size:15px;margin-top:10px}
+.send{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px;text-align:center}
+#stamp{width:132px;height:132px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;line-height:1.05;box-shadow:0 6px 0 var(--ink);border:3px solid var(--ink);transition:transform .15s,box-shadow .15s;position:relative}
+#stamp:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+#stamp:before{content:"";position:absolute;inset:-12px;border-radius:50%;border:3px dashed var(--ink);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.done{display:none;text-align:center;padding:20px 0}
+.done .big{font-weight:800;font-size:clamp(40px,8vw,64px);line-height:.95;letter-spacing:-.03em}
+.done .stampd{display:inline-block;border:4px solid var(--coral);color:var(--coral);font-weight:800;font-size:26px;padding:8px 18px;border-radius:12px;transform:rotate(-8deg);margin-bottom:20px;animation:thump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thump{from{transform:rotate(-8deg) scale(2.4);opacity:0}}
+.deadline{text-align:center;margin-top:22px;font-weight:600;opacity:.8}
+
+/* ===== FIN ===== */
+.fin{position:relative;min-height:115svh;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--g) 12svh}
+.fin>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fin:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,30,.25),rgba(10,12,30,.85) 75%);z-index:1}
+.fin>*:not(img){position:relative;z-index:2}
+.fin .h2{text-shadow:0 2px 40px rgba(0,0,0,.5)}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:30px;max-width:720px}
+.cd div{background:var(--cream);color:var(--ink);border-radius:20px;padding:16px 6px 12px;text-align:center;box-shadow:0 4px 0 var(--sun)}
+.cd b{display:block;font-weight:800;font-size:clamp(34px,8vw,64px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.cd span{font-weight:600;font-size:13px}
+.revivre{background:var(--paper);padding:90px 0}
+.rv2{display:grid;gap:26px;align-items:center}
+@media (min-width:900px){.rv2{grid-template-columns:300px 1fr}}
+.polaroid{background:#fff;padding:12px 12px 46px;border:2px solid var(--ink);transform:rotate(-4deg);box-shadow:6px 6px 0 var(--ink);max-width:280px;position:relative}
+.polaroid img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.polaroid em{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:22px}
+footer{background:var(--ink);color:var(--paper);text-align:center;padding:44px 20px 54px}
+footer b{display:block;font-weight:800;font-size:22px;margin-bottom:6px}
+footer p{font-size:14px;opacity:.75}
+
+.rv{opacity:0;transform:translateY(30px)}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}*{animation:none!important}}
+</style>
+</head>
+<body class="lock">
+
+<!-- OUVERTURE : un appui sur le sceau, la vidéo s'ouvre -->
+<div id="gate">
+  <img class="poster" src="env0.jpg" alt="">
+  <video id="env" src="env.mp4" playsinline preload="auto" poster="env0.jpg"></video>
+  <div class="veil" id="veil"></div>
+  <div class="top"><span class="chip">Pour <span class="guest">vous</span></span></div>
+  <button class="hit" id="hit" aria-label="Ouvrir l'invitation"></button>
+  <div class="tapme" id="tapme">Touchez le sceau</div>
+  <div class="ask" id="ask"><b>Une invitation<br>vous attend.</b><span class="chip sun">Un seul appui · le son s'active</span></div>
+  <div class="card" id="card">
+    <div class="a">avec leurs familles,</div>
+    <div class="n">Éloi<br><em class="it">&amp;</em> Maëlle</div>
+    <div class="a">vous invitent à leur mariage</div>
+    <div class="d"><span class="chip sun">Samedi 26 juin 2027</span><span class="chip">Perros-Guirec</span></div>
+  </div>
+  <button class="btn go" id="go">Découvrir l'invitation ↓</button>
+</div>
+
+<div id="bar"></div>
+<nav><span class="mono">É&amp;M</span><div class="navr"><button id="snd" aria-label="Couper ou remettre le son"><span class="bars"><i></i><i></i><i></i></span></button><a href="#reponse" class="chip dark">Répondre</a></div></nav>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+<audio id="music" src="son.mp3" loop preload="auto"></audio>
+
+<main>
+<!-- FILM AU SCROLL -->
+<section class="film" id="film">
+  <div class="stage">
+    <canvas id="filmBg"></canvas>
+    <canvas id="filmFg"></canvas>
+    <div class="shade"></div>
+    <div class="beat top" data-a="0" data-b=".2"><div class="big">Éloi<br><em>&amp;</em> Maëlle</div></div>
+    <div class="beat r" data-a=".24" data-b=".46"><div class="mid">se disent<br><em>oui.</em></div></div>
+    <div class="beat" data-a=".5" data-b=".72"><div class="mid">Face à la mer,<br>sur le granit <em>rose.</em></div></div>
+    <div class="beat" data-a=".76" data-b="1.01"><div class="mid">Et vous êtes<br><em>invité·e.</em></div><div class="chips"><span class="chip sun">Samedi 26 juin 2027</span><span class="chip">Perros-Guirec</span><span class="chip coral">15 h</span></div></div>
+    <div class="cue" id="cue"><i></i>Faites défiler</div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="tr" id="mq"></div></div>
+
+<!-- LETTRE -->
+<section class="letter"><div class="wrap">
+  <div class="kick rv" style="margin-bottom:26px">Le mot des mariés</div>
+  <p id="letter">Un soir de fest-noz à Rennes, il lui a marché sur le pied. Elle a éclaté de rire. Huit ans, une petite fille et un épagneul breton plus tard, ils se disent oui face à la mer. Et sans vous, ce ne serait pas tout à fait la fête.</p>
+  <div class="sig rv">Éloi &amp; Maëlle</div>
+</div></section>
+
+<!-- HISTOIRE -->
+<section class="story"><div class="wrap">
+  <div class="head"><h2 class="h2 rv">Leur histoire<br>en <em>4 moments.</em></h2><span class="chip sun rv">Faites défiler</span></div>
+  <div class="stack">
+    <article class="sc"><img src="i/rencontre.jpg" alt="Le fest-noz où ils se sont rencontrés"><span class="chip num">01 / 04</span><span class="chip sun tag">Rennes, 2019</span><div class="tx"><h3>Un fest-noz étudiant.</h3><p>Elle lui apprend l'an dro, petit doigt contre petit doigt. Au troisième pas, il lui marche sur le pied. Elle éclate de rire. Il est foutu.</p></div></article>
+    <article class="sc"><img src="i/assiettes.jpg" alt="Leur premier dîner"><span class="chip num">02 / 04</span><span class="chip coral tag">Le premier dîner</span><div class="tx"><h3>Deux assiettes, un pari.</h3><p>Chacun goûte l'assiette de l'autre. Match nul. Depuis, la revanche se joue tous les dimanches, en cuisine.</p></div></article>
+    <article class="sc"><img src="i/demande.jpg" alt="La demande au phare"><span class="chip num">03 / 04</span><span class="chip sun tag">Ploumanac'h, 2023</span><div class="tx"><h3>Un genou sur le granit.</h3><p>Au pied du phare, une boîte de pâtissier et une bague cachée dans un kouign-amann. Elle a dit oui. Puis elle a mangé le gâteau.</p></div></article>
+    <article class="sc"><img src="i/famille.jpg" alt="Éloi, Maëlle, Aya et Kouign sur la plage"><span class="chip num">04 / 04</span><span class="chip coral tag">Aujourd'hui</span><div class="tx"><h3>Ils sont quatre.</h3><p>Aya, quatre ans, demoiselle d'honneur en chef. Kouign, épagneul breton, porteur officiel des alliances. Tous deux attendent la fête plus que quiconque.</p></div></article>
+  </div>
+</div></section>
+
+<!-- DATE A GRATTER -->
+<section class="scratchsec"><div class="wrap">
+  <div class="kick rv">Le grand jour arrive dans</div>
+  <div class="days rv"><span id="daysN">—</span><small>jours. Grattez le ticket pour découvrir la date.</small></div>
+  <div class="ticket rv">
+    <div class="ph"><img src="i/ceremonie.jpg" alt="L'arche de la cérémonie face à la mer"><span class="chip sun">Le mariage</span></div>
+    <div class="bd">
+      <div class="scr"><div class="dt">Samedi 26 juin 2027<span>Cérémonie à 15 h</span></div><canvas id="scratch" aria-label="Zone à gratter"></canvas></div>
+      <div class="where">Manoir de Kerzéphyr · Perros-Guirec</div>
+    </div>
+  </div>
+  <button class="btn" id="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Copier la date pour mon agenda</button>
+</div></section>
+
+<!-- LIEU -->
+<section class="lieu" id="lieu"><img src="i/facade.jpg" alt="La façade du Manoir de Kerzéphyr" id="lieuImg"><div class="t"><span class="chip sun">Le lieu</span><h2 class="h2" style="margin-top:14px">Manoir de<br><em>Kerzéphyr.</em></h2></div></section>
+
+<!-- DOMAINE -->
+<section class="domaine"><div class="wrap grid2">
+  <div>
+    <span class="chip coral rv">Touchez un lieu</span>
+    <h2 class="h2 rv" style="font-size:clamp(40px,6.5vw,80px);margin:16px 0 12px">Granit, hortensias<br>et la mer à <em>800 m.</em></h2>
+    <p class="rv" style="font-size:18px;font-weight:600">Un manoir du XVIIᵉ siècle, sa tour ronde, sa grange et son parc clos de murs. Voici où tout se passe.</p>
+    <ul class="places rv" id="places"></ul>
+    <div class="addr rv"><small>Adresse</small>Manoir de Kerzéphyr<br>Chemin de Kerzéphyr, 22700 Perros-Guirec</div>
+    <div class="row rv"><button class="btn" id="copyAddr">Copier l'adresse</button><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=Perros-Guirec" target="_blank" rel="noopener">Ouvrir le plan</a></div>
+  </div>
+  <div class="shot rv" id="aerShot">
+    <svg viewBox="0 0 1449 2576" preserveAspectRatio="xMidYMid slice"><g id="aerG"><image href="i/aerien.jpg" width="1449" height="2576"/><g id="hots"></g></g></svg>
+    <div class="tip" id="tip"><b id="tipT">La cérémonie</b><span id="tipD">15 h, sur la pelouse sud, sous l'arche d'hortensias.</span></div>
+  </div>
+</div></section>
+
+<!-- PARCOURS -->
+<section class="parcours"><div class="wrap grid2">
+  <div class="shot" id="mapShot">
+    <svg viewBox="0 0 1449 2576" preserveAspectRatio="xMidYMid slice">
+      <image href="i/carte.jpg" width="1449" height="2576"/>
+      <path id="routeBg" d="M735 2188 C705 2060 730 1960 790 1860 S860 1720 800 1660 S690 1610 612 1598" fill="none" stroke="#16182B" stroke-width="22" stroke-linecap="round" opacity=".15"/>
+      <path id="route" d="M735 2188 C705 2060 730 1960 790 1860 S860 1720 800 1660 S690 1610 612 1598" fill="none" stroke="#EE7A5F" stroke-width="14" stroke-linecap="round"/>
+      <circle id="car" r="26" fill="#F5B83D" stroke="#16182B" stroke-width="8" cx="735" cy="2188"/>
+      <text class="maplbl" x="800" y="2300">Gare de Lannion</text>
+      <text class="maplbl" x="300" y="1500">Le manoir</text>
+      <text class="maplbl" x="520" y="380">Phare de Men Ruz</text>
+      <text class="maplbl" x="1000" y="990" text-anchor="middle">Plage de Trestraou</text>
+    </svg>
+  </div>
+  <div>
+    <span class="chip rv">Le parcours</span>
+    <h2 class="h2 rv" style="font-size:clamp(40px,6.5vw,80px);margin:16px 0 12px">Venir<br>jusqu'à <em>nous.</em></h2>
+    <p class="rv" style="font-size:18px;font-weight:600">Faites défiler : le trajet se dessine, de la gare au manoir. Comptez quinze minutes.</p>
+    <div class="cards">
+      <div class="cardi rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/></svg></div><b>En train</b><p>Paris-Montparnasse → Lannion, environ 3 h 30. Navette à la gare à 13 h 30 et 14 h 15.</p></div>
+      <div class="cardi rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13l2-6h14l2 6v5H3z"/><circle cx="7.5" cy="16" r="1.5"/><circle cx="16.5" cy="16" r="1.5"/></svg></div><b>En voiture</b><p>Depuis Paris, 5 h 30 par l'A11 puis la N12. Parking gardé, fléché depuis Perros-Guirec.</p></div>
+      <div class="cardi rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 14l20-7-7 15-3-6z"/></svg></div><b>En avion</b><p>Brest-Bretagne (1 h 45 de route) ou Rennes (2 h 15).</p></div>
+      <div class="cardi rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></div><b>Retour de nuit</b><p>Navettes vers Perros-Guirec et Lannion à 1 h, 2 h et 3 h. Personne ne prend le volant.</p></div>
+      <div class="cardi rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20V9l9-6 9 6v11"/><path d="M9 20v-6h6v6"/></svg></div><b>Dormir</b><p>Une liste d'hôtels et de gîtes à dix minutes vous est envoyée avec votre réponse.</p></div>
+      <div class="cardi rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3l4 3 4-3 5 4-3 4-2-1v11H8V10l-2 1-3-4z"/></svg></div><b>Tenue</b><p>Lin et couleurs claires. Talons fins déconseillés : pelouse et granit.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- PROGRAMME -->
+<section class="prog"><div class="wrap">
+  <span class="chip sun rv">Le programme</span>
+  <h2 class="h2 rv" style="margin-top:16px">Le grand<br><em>week-end.</em></h2>
+  <div class="tl">
+    <article class="ev rv"><div class="im"><img src="i/ceremonie.jpg" alt="La cérémonie"></div><div class="c"><div class="hr">15h</div><h3>La cérémonie</h3><p>Samedi 26 juin, dans le parc, face à la mer, sous l'arche d'hortensias. Kouign apporte les alliances, s'il ne s'arrête pas en chemin.</p></div></article>
+    <article class="ev rv"><div class="im"><img src="i/diner.jpg" alt="Le dîner dans la grange"></div><div class="c"><div class="hr">20h</div><h3>Le dîner</h3><p>Dans la grange : une seule longue table, des chandelles et un menu breton revisité.</p></div></article>
+    <article class="ev rv"><div class="im"><img src="i/fete.jpg" alt="Le bal dans la cour d'honneur"></div><div class="c"><div class="hr">23h</div><h3>Le bal</h3><p>Dans la cour d'honneur : bombarde, gavottes, puis un DJ jusqu'au petit matin.</p></div></article>
+    <article class="ev rv"><div class="im"><img src="i/lendemain.jpg" alt="Le brunch du lendemain"></div><div class="c"><div class="hr">11h</div><h3>Le brunch</h3><p>Dimanche 27 juin, sur la terrasse : galettes, café et souvenirs de la veille.</p></div></article>
+  </div>
+</div></section>
+
+<!-- RSVP -->
+<section class="rsvp" id="reponse"><div class="wrap">
+  <span class="chip sun rv">Votre réponse</span>
+  <h2 class="h2 rv" style="margin-top:16px">Serez-vous<br>des <em>nôtres ?</em></h2>
+  <div class="form rv" id="form">
+    <div id="formIn">
+      <div class="f"><label for="nm">Votre prénom et nom</label><input type="text" id="nm" autocomplete="name" placeholder="Ex. Sophie Martin"></div>
+      <div class="f"><span class="l">Serez-vous là le 26 juin ?</span><div class="yn"><button type="button" data-v="oui" class="on">Oui, avec joie</button><button type="button" data-v="non">Non, à regret</button></div></div>
+      <div class="f" id="withF"><span class="l">Qui vient avec vous ?</span>
+        <div class="people" id="people"></div>
+        <button type="button" class="add" id="addP">+ Ajouter une personne</button>
+        <div class="count" id="countP"></div>
+      </div>
+      <div class="f" id="algF"><label for="alg">Allergies ou régime particulier</label><input type="text" id="alg" placeholder="Aucune"></div>
+      <div class="f" id="songF"><label for="song">La chanson qui vous fera danser</label><input type="text" id="song" placeholder="Titre, artiste"></div>
+      <div class="f"><label for="msg">Un mot pour les mariés</label><textarea id="msg" placeholder="Écrivez ce que vous voulez…"></textarea></div>
+      <div class="send"><span style="font-weight:700">Touchez le tampon pour envoyer</span><button type="button" id="stamp">Envoyer<br>ma réponse</button></div>
+    </div>
+    <div class="done" id="done"><div class="stampd">REÇU</div><div class="big" id="doneT">À très vite !</div><p style="margin:12px 0 20px;font-weight:600" id="doneS"></p><button class="btn ghost" id="edit">Modifier ma réponse</button></div>
+  </div>
+  <p class="deadline">Merci de répondre avant le 1ᵉʳ mai 2027.</p>
+</div></section>
+
+<!-- FIN + COMPTE A REBOURS -->
+<section class="fin"><img src="i/fete.jpg" alt="La fête dans la cour du manoir">
+  <span class="chip sun" style="align-self:flex-start">Rendez-vous le 26 juin 2027</span>
+  <h2 class="h2" style="margin-top:16px">On vous attend,<br><em class="guest">vous</em>.</h2>
+  <div class="cd" id="cd"><div><b id="cdD">0</b><span>jours</span></div><div><b id="cdH">0</b><span>heures</span></div><div><b id="cdM">0</b><span>minutes</span></div><div><b id="cdS">0</b><span>secondes</span></div></div>
+</section>
+
+<section class="revivre"><div class="wrap rv2">
+  <div class="polaroid rv"><img src="i/lendemain.jpg" alt="Le lendemain du mariage"><em>à suivre…</em></div>
+  <div class="rv"><span class="chip coral">Et après ?</span><h2 class="h2" style="font-size:clamp(36px,6vw,72px);margin:14px 0 12px">Cette page deviendra <em>Revivre.</em></h2><p style="font-size:18px;font-weight:600;max-width:520px">Le 27 juin, revenez sur ce lien : les photos de la fête s'y raconteront comme cette invitation.</p></div>
+</div></section>
+</main>
+
+<footer><b>Apex · l'atelier des instants</b><p>Invitation sur mesure. Les images sont créées par IA à partir des photos des mariés.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+gsap.registerPlugin(ScrollTrigger);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lenis=new Lenis({lerp:.09});window.__lenis=lenis;lenis.stop();
+lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();lenis.scrollTo(a.getAttribute('href'),{offset:-20,duration:1.6})}));
+
+/* Prénom de l'invité : lien#Sophie */
+let guest='';try{guest=decodeURIComponent(location.hash.slice(1)).replace(/[<>]/g,'').trim().slice(0,40)}catch(e){}
+$$('.guest').forEach(e=>e.textContent=guest||'vous');if(guest)$('#nm').value=guest;
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
+function copy(t,ok){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(ok)).catch(()=>toast(t))}
+
+/* Confettis */
+const fx=$('#fx'),fc=fx.getContext('2d');let parts=[];
+function rs(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio;fc.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}rs();addEventListener('resize',rs);
+const COLS=['#F5B83D','#EE7A5F','#2E4BD8','#F3C9BE','#BFD7EA','#FBF7F0'];
+function confetti(x,y,n=90){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*9;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:6+Math.random()*7,h:4+Math.random()*5,c:COLS[i%COLS.length],l:0})}if(!loopOn)loop()}
+let loopOn=false;function loop(){loopOn=true;fc.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.l<160&&p.y<innerHeight+40);for(const p of parts){p.l++;p.vy+=.28;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.globalAlpha=Math.min(1,(160-p.l)/40);fc.fillStyle=p.c;fc.fillRect(-p.w/2,-p.h/2,p.w,p.h);fc.restore()}if(parts.length)requestAnimationFrame(loop);else{loopOn=false;fc.clearRect(0,0,innerWidth,innerHeight)}}
+
+/* Son */
+const music=$('#music'),snd=$('#snd');music.volume=.55;
+function setSnd(on){if(on){music.play().then(()=>snd.classList.add('on')).catch(()=>{})}else{music.pause();snd.classList.remove('on')}}
+snd.addEventListener('click',()=>setSnd(music.paused));
+
+/* ===== Ouverture : un appui, la vidéo du sceau joue, la carte sort ===== */
+const env=$('#env');let opened=false,cardShown=false;
+function showCard(){if(cardShown)return;cardShown=true;$('#gate').classList.add('ended');
+ gsap.timeline().to('#veil',{opacity:0,duration:.6},0).fromTo('#card',{opacity:0,y:24,scale:.96},{opacity:1,y:0,scale:1,duration:1,ease:'power3.out'},0)
+  .fromTo('#card .n',{letterSpacing:'.05em'},{letterSpacing:'-.045em',duration:1.2,ease:'power3.out'},0)
+  .to('#go',{opacity:1,duration:.5},.6);
+ confetti(innerWidth/2,innerHeight*.45,90)}
+function openGate(){if(opened)return;opened=true;if(navigator.vibrate)navigator.vibrate(25);
+ gsap.to('#tapme,#ask,#gate .top',{opacity:0,duration:.3});$('#hit').remove();$('#gate .poster').style.opacity=0;
+ env.currentTime=0;const pr=env.play();if(pr)pr.catch(()=>{env.muted=true;env.play().catch(showCard)});
+ env.addEventListener('timeupdate',()=>{if(env.currentTime>=env.duration-0.9)showCard()});env.addEventListener('ended',showCard);
+ setTimeout(showCard,9500)}
+$('#hit').addEventListener('click',openGate);
+let entered=false;function enter(){if(entered)return;entered=true;setSnd(true);gsap.timeline({onComplete:()=>{$('#gate').remove();document.body.classList.remove('lock');lenis.start();ScrollTrigger.refresh()}})
+ .to('#card',{y:-40,opacity:0,duration:.5,ease:'power2.in'}).to('#gate',{opacity:0,duration:.6},'-=.2')}
+$('#go').addEventListener('click',enter);
+addEventListener('wheel',e=>{if(cardShown&&$('#gate')&&e.deltaY>0)enter()},{passive:true});
+let ty0=0;addEventListener('touchstart',e=>ty0=e.touches[0].clientY,{passive:true});addEventListener('touchmove',e=>{if(cardShown&&$('#gate')&&ty0-e.touches[0].clientY>40)enter()},{passive:true});
+
+/* ===== Film au scroll (images sur canvas : fluide, pas de saccade) ===== */
+const N=120,frames=new Array(N),fg=$('#filmFg'),bg=$('#filmBg'),gx=fg.getContext('2d'),bx=bg.getContext('2d');let cur=-1,want=0;
+function src(i){return 'f/'+String(i+1).padStart(3,'0')+'.webp'}
+function load(i){if(frames[i])return;const im=new Image();im.decoding='async';im.src=src(i);im.onload=()=>{im.ok=true;if(Math.abs(i-want)<3)draw(want,true)};frames[i]=im}
+for(let i=0;i<N;i+=8)load(i);for(let i=0;i<N;i++)load(i);
+function size(){const d=Math.min(devicePixelRatio,2);[fg,bg].forEach(c=>{c.width=innerWidth*d;c.height=innerHeight*d});cur=-1;draw(want,true)}
+function near(i){for(let k=0;k<N;k++){if(frames[i-k]&&frames[i-k].ok)return frames[i-k];if(frames[i+k]&&frames[i+k].ok)return frames[i+k]}return null}
+function draw(i,force){if(i===cur&&!force)return;const im=near(i);if(!im)return;cur=i;const W=fg.width,H=fg.height,iw=im.naturalWidth,ih=im.naturalHeight;
+  const wide=W/H>0.75;
+  if(wide){const s=H/ih,w=iw*s;gx.clearRect(0,0,W,H);gx.drawImage(im,(W-w)/2,0,w,H);const s2=Math.max(W/iw,H/ih);bx.drawImage(im,(W-iw*s2)/2,(H-ih*s2)/2,iw*s2,ih*s2);bg.style.display=''}
+  else{const s=Math.max(W/iw,H/ih);gx.drawImage(im,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);bg.style.display='none'}}
+addEventListener('resize',size);size();
+const beats=$$('.beat');
+ScrollTrigger.create({trigger:'#film',start:'top top',end:'bottom bottom',scrub:true,onUpdate:st=>{const p=st.progress;want=Math.min(N-1,Math.round(p*(N-1)));draw(want);
+  $('#cue').style.opacity=p<.03?.9:0;
+  beats.forEach(b=>{const a=+b.dataset.a,z=+b.dataset.b,fi=.05;let o=0;if(p>=a&&p<=z){o=Math.min(1,(p-a)/fi,(z-p)/fi);if(a===0)o=Math.min(1,(z-p)/fi)}b.style.opacity=o;b.style.transform=`translateY(${(1-o)*30}px)`})}});
+beats[0].style.opacity=1;
+
+/* Bandeau */
+$('#mq').innerHTML=Array(2).fill('<span>Éloi &amp; Maëlle</span><span>se marient</span><span>26.06.2027</span><span>Perros-Guirec</span><span>on vous attend</span>').join('');
+
+/* Lettre mot à mot */
+const L=$('#letter'),HL=['fest-noz','rire.','oui','mer.','fête.'],HL2=['épagneul','petite','fille'];
+L.innerHTML=L.textContent.split(' ').map(w=>`<span class="w${HL.includes(w)?' hl':''}${HL2.includes(w)?' hl2':''}">${w}</span>`).join(' ');
+const ws=$$('#letter .w');
+ScrollTrigger.create({trigger:'.letter',start:'top 70%',end:'bottom 70%',scrub:true,onUpdate:st=>{const n=Math.round(st.progress*ws.length*1.05);ws.forEach((w,i)=>w.style.opacity=i<n?1:.14)}});
+
+/* Histoire : cartes empilées */
+const cards=$$('.sc');cards.forEach((c,i)=>{if(i===cards.length-1)return;gsap.to(c,{scale:.92,filter:'brightness(.6)',ease:'none',scrollTrigger:{trigger:cards[i+1],start:'top 65%',end:'top 12%',scrub:true}})});
+
+/* Compte des jours + ticket à gratter */
+const WED=new Date('2027-06-26T15:00:00+02:00');
+function daysLeft(){return Math.max(0,Math.ceil((WED-new Date())/864e5))}
+const dN={v:0};ScrollTrigger.create({trigger:'.days',start:'top 85%',once:true,onEnter:()=>gsap.to(dN,{v:daysLeft(),duration:1.6,ease:'power2.out',onUpdate:()=>$('#daysN').textContent=Math.round(dN.v)})});
+(function(){const c=$('#scratch'),x=c.getContext('2d');let dn=false,done=false,last=null;
+ function paint(){const r=c.getBoundingClientRect(),d=devicePixelRatio;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);const g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#F5B83D');g.addColorStop(.5,'#F9D57E');g.addColorStop(1,'#E9A52A');x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
+  x.fillStyle='rgba(22,24,43,.85)';x.font='800 20px "Bricolage Grotesque",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('GRATTEZ ICI',r.width/2,r.height/2-4);x.font='600 13px "Bricolage Grotesque",sans-serif';x.fillText('avec le doigt ou la souris',r.width/2,r.height/2+18)}
+ paint();document.fonts&&document.fonts.ready.then(()=>{if(!done)paint()});
+ function sc(e){if(!dn||done)return;const r=c.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};x.globalCompositeOperation='destination-out';x.lineWidth=46;x.lineCap='round';x.beginPath();x.moveTo((last||p).x,(last||p).y);x.lineTo(p.x,p.y);x.stroke();last=p;check()}
+ let chk=0;function check(){if(++chk%6)return;const d=x.getImageData(0,0,c.width,c.height).data;let t=0;for(let i=3;i<d.length;i+=32)if(d[i]<40)t++;if(t/(d.length/32)>.5){done=true;c.style.opacity=0;c.style.pointerEvents='none';const r=c.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,140);if(navigator.vibrate)navigator.vibrate([20,40,20]);$('#cal').classList.add('on')}}
+ c.addEventListener('pointerdown',e=>{dn=true;last=null;c.setPointerCapture(e.pointerId);sc(e)});c.addEventListener('pointermove',sc);c.addEventListener('pointerup',()=>{dn=false;last=null});c.addEventListener('pointercancel',()=>dn=false);
+})();
+$('#cal').addEventListener('click',()=>copy('Mariage d\'Éloi et Maëlle : samedi 26 juin 2027, 15 h, Manoir de Kerzéphyr, Chemin de Kerzéphyr, 22700 Perros-Guirec.','Date copiée'));
+
+/* Lieu : léger zoom */
+gsap.fromTo('#lieuImg',{scale:1.15},{scale:1,ease:'none',scrollTrigger:{trigger:'#lieu',start:'top bottom',end:'bottom top',scrub:true}});
+
+/* Domaine : points cliquables */
+const PL=[['La cérémonie','15 h, sur la pelouse sud, sous l\'arche d\'hortensias.',925,1900],['La grange','Le dîner à 20 h.',1150,1420],['La cour d\'honneur','Le bal à 23 h.',930,1500],['Le manoir','Les chambres réservées aux familles.',560,1560],['Le sentier de la mer','800 m jusqu\'aux rochers de granit rose.',650,760]];
+const hots=$('#hots'),ul=$('#places');
+PL.forEach((p,i)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','hot');g.innerHTML=`<circle class="ring" cx="${p[2]}" cy="${p[3]}" r="44"/><circle class="dot" cx="${p[2]}" cy="${p[3]}" r="40"/><text x="${p[2]}" y="${p[3]}">${i+1}</text>`;g.addEventListener('click',()=>sel(i));hots.appendChild(g);
+ const li=document.createElement('li');li.innerHTML=`<button><i>${i+1}</i>${p[0]}</button>`;li.firstChild.addEventListener('click',()=>sel(i));ul.appendChild(li)});
+function sel(i){$$('.hot').forEach((h,j)=>h.classList.toggle('on',i===j));$$('.places button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#tipT').textContent=PL[i][0];$('#tipD').textContent=PL[i][1];const t=$('#tip');t.classList.add('pop');setTimeout(()=>t.classList.remove('pop'),120);
+ gsap.to('#aerG',{scale:1.18,svgOrigin:`${PL[i][2]} ${PL[i][3]}`,duration:.8,ease:'power2.out'})}
+sel(0);gsap.set('#aerG',{scale:1});
+gsap.from('.hot',{scale:0,transformOrigin:'center',stagger:.12,duration:.6,ease:'back.out(3)',scrollTrigger:{trigger:'#aerShot',start:'top 70%'}});
+$('#copyAddr').addEventListener('click',()=>copy('Manoir de Kerzéphyr, Chemin de Kerzéphyr, 22700 Perros-Guirec','Adresse copiée'));
+
+/* Parcours : trajet qui se dessine */
+const route=$('#route'),car=$('#car'),RL=route.getTotalLength();route.style.strokeDasharray=RL;route.style.strokeDashoffset=RL;
+ScrollTrigger.create({trigger:'#mapShot',start:'top 75%',end:'bottom 45%',scrub:true,onUpdate:st=>{route.style.strokeDashoffset=RL*(1-st.progress);const pt=route.getPointAtLength(RL*st.progress);car.setAttribute('cx',pt.x);car.setAttribute('cy',pt.y)}});
+
+/* RSVP */
+let ans='oui',people=[];
+$$('.yn button').forEach(b=>b.addEventListener('click',()=>{ans=b.dataset.v;$$('.yn button').forEach(x=>x.classList.toggle('on',x===b));['#withF','#algF','#songF'].forEach(s=>$(s).style.display=ans==='oui'?'':'none');if(ans==='oui'){const r=b.getBoundingClientRect();confetti(r.left+r.width/2,r.top,40)}}));
+function renderP(){const box=$('#people');box.innerHTML='';people.forEach((p,i)=>{const d=document.createElement('div');d.className='per';d.innerHTML=`<div class="who">Personne ${i+2}</div><input placeholder="Prénom" value="${p.pre.replace(/"/g,'&quot;')}" data-k="pre"><input placeholder="Nom" value="${p.nom.replace(/"/g,'&quot;')}" data-k="nom"><div class="seg"><button type="button" data-t="Adulte" class="${p.type==='Adulte'?'on':''}">Adulte</button><button type="button" data-t="Enfant" class="${p.type==='Enfant'?'on':''}">Enfant</button><button type="button" class="rm" aria-label="Retirer">×</button></div>`;
+ d.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>p[inp.dataset.k]=inp.value));
+ d.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{p.type=b.dataset.t;renderP()}));
+ d.querySelector('.rm').addEventListener('click',()=>{people.splice(i,1);renderP()});box.appendChild(d)});
+ const a=1+people.filter(p=>p.type==='Adulte').length,e=people.filter(p=>p.type==='Enfant').length;$('#countP').textContent=`Total : ${a} adulte${a>1?'s':''}${e?` et ${e} enfant${e>1?'s':''}`:''}, vous compris.`;ScrollTrigger.refresh()}
+$('#addP').addEventListener('click',()=>{people.push({pre:'',nom:'',type:'Adulte'});renderP();const ins=$$('#people .per');ins[ins.length-1].querySelector('input').focus({preventScroll:true})});
+renderP();
+const KEY='apex_em_rsvp';
+function showDone(d){$('#formIn').style.display='none';$('#done').style.display='block';const first=(d.nom||'').split(' ')[0];
+ if(d.reponse==='oui'){$('#doneT').textContent=`À très vite${first?', '+first:''} !`;const n=1+d.invites.length;$('#doneS').textContent=`${n} personne${n>1?'s':''} attendue${n>1?'s':''} le 26 juin.`}else{$('#doneT').textContent=`Merci${first?', '+first:''}.`;$('#doneS').textContent='Vous allez nous manquer. Merci de nous avoir répondu.'}}
+$('#stamp').addEventListener('click',()=>{const nm=$('#nm').value.trim();if(!nm){toast('Indiquez votre prénom et nom');$('#nm').focus();return}
+ const d={nom:nm,reponse:ans,invites:ans==='oui'?people.filter(p=>p.pre||p.nom):[],allergies:$('#alg').value,chanson:$('#song').value,mot:$('#msg').value,date:new Date().toISOString()};
+ /* Ici : envoyer d vers Tally (webhook) pour un vrai client. */
+ try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
+ const r=$('#stamp').getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,160);if(navigator.vibrate)navigator.vibrate([30,50,30]);showDone(d);ScrollTrigger.refresh()});
+$('#edit').addEventListener('click',()=>{$('#formIn').style.display='';$('#done').style.display='none';ScrollTrigger.refresh()});
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){$('#nm').value=s.nom;ans=s.reponse;$$('.yn button').forEach(x=>x.classList.toggle('on',x.dataset.v===ans));people=(s.invites||[]).map(p=>({pre:p.pre||'',nom:p.nom||'',type:p.type||'Adulte'}));renderP();$('#alg').value=s.allergies||'';$('#song').value=s.chanson||'';$('#msg').value=s.mot||'';if(ans==='non')['#withF','#algF','#songF'].forEach(q=>$(q).style.display='none');showDone(s)}}catch(e){}
+
+/* Compte à rebours final */
+function tick(){let t=Math.max(0,WED-new Date());const D=Math.floor(t/864e5);t-=D*864e5;const H=Math.floor(t/36e5);t-=H*36e5;const M=Math.floor(t/6e4);t-=M*6e4;const S=Math.floor(t/1e3);$('#cdD').textContent=D;$('#cdH').textContent=String(H).padStart(2,'0');$('#cdM').textContent=String(M).padStart(2,'0');$('#cdS').textContent=String(S).padStart(2,'0')}
+tick();setInterval(tick,1000);
+
+/* Apparitions + barre de progression */
+$$('.rv').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
+gsap.to('#bar',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:true}});
+addEventListener('load',()=>ScrollTrigger.refresh());
+</script>
+</body></html>

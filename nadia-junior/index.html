@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%230f5b3e'/%3E%3C/svg%3E">
+<title>Nadia & Junior · 14 août 2027</title>
+<meta name="theme-color" content="#120c08">
+<style>
+/* =========================================================
+   POLICES (simples et lisibles)
+   ========================================================= */
+@font-face{font-family:"Titre";src:url(fonts/dm-serif-display-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Titre";font-style:italic;src:url(fonts/dm-serif-display-latin-400-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Texte";font-weight:400;src:url(fonts/outfit-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Texte";font-weight:500;src:url(fonts/outfit-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Texte";font-weight:600;src:url(fonts/outfit-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Texte";font-weight:700;src:url(fonts/outfit-latin-700-normal.woff2) format("woff2");font-display:swap}
+
+:root{
+  --ebene:#170f0a; --creme:#f6ecda; --creme2:#efe0c4; --or:#c99a3c; --or2:#e7c27a;
+  --vert:#0d5b42; --rouge:#8e1634; --bleu:#1f3f9e; --encre:#3a1d12;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--creme);-webkit-text-size-adjust:100%}
+html.ferme,html.ferme body{overflow:hidden;height:100%}
+body{font-family:"Texte",system-ui,sans-serif;color:var(--ebene);overflow-x:hidden}
+img,video,canvas{display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+a{color:inherit;-webkit-tap-highlight-color:transparent}
+
+/* bouton son */
+#son{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:90;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(23,15,10,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#son svg{width:20px;height:20px;stroke:#fff3dc;fill:none;stroke-width:1.7;stroke-linecap:round}
+#son .coupe{display:none} #son.muet .coupe{display:block} #son.muet .onde{display:none}
+
+/* =========================================================
+   1. L'ENVELOPPE (vidéo d'ouverture au toucher)
+   ========================================================= */
+#intro{position:fixed;inset:0;z-index:60;background:#0b0806;overflow:hidden}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#appel{position:absolute;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom));text-align:center;color:#fff3dc;z-index:2;pointer-events:none}
+#appel .t1{font-family:"Titre";font-size:clamp(28px,8vw,40px);line-height:1.1;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+#appel .t2{margin-top:10px;font-weight:600;font-size:15px;letter-spacing:.08em;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+#anneau{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;z-index:2;pointer-events:none}
+#anneau i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,226,160,.85);animation:onde 2s ease-out infinite}
+#anneau i:nth-child(2){animation-delay:1s}
+@keyframes onde{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.5);opacity:0}}
+#intro .voile{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.65),rgba(0,0,0,0) 40%);pointer-events:none}
+
+/* =========================================================
+   2. LA SCÈNE FIXE : affiche, 3 films, fond crème.
+   Chaque couche entre par un fondu qui monte du bas, piloté par le défilement.
+   ========================================================= */
+#scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--creme)}
+.couche{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.couche .flou{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(44px) saturate(1.15);display:none;transform:scale(1.1)}
+.cadre{position:absolute;container-type:inline-size}
+.cadre>canvas,.cadre>img{position:absolute;inset:0;width:100%;height:100%}
+@media (min-aspect-ratio:4/5){
+  .couche .flou{display:block}
+  .cadre>canvas,.cadre>img{-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+}
+.boite{position:absolute}
+.pile{position:relative}
+.beat{position:absolute;left:0;right:0;top:0;opacity:0;will-change:opacity,transform}
+.halo{text-shadow:0 0 16px rgba(248,238,222,.95),0 0 34px rgba(248,238,222,.75)}
+
+/* affiche */
+#c-affiche{background:#0b0806;visibility:visible}
+#c-affiche .flou{filter:blur(44px) brightness(.55) saturate(1.15)}
+#c-affiche .degrade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,9,6,.9) 0%,rgba(15,9,6,.55) 24%,rgba(15,9,6,0) 46%)}
+#affiche-texte{position:absolute;bottom:7%;text-align:center;color:#fff;padding:0 2cqw}
+.pays{display:inline-flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+#affiche-texte .pays{font-size:max(11px,2.6cqw)}
+.drapeau{display:inline-block;width:26px;height:18px;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.3);flex:none;overflow:hidden;position:relative}
+.drapeau.gabon{background:linear-gradient(180deg,#009e49 0 33.4%,#fcd116 33.4% 66.7%,#3a75c4 66.7%)}
+.drapeau.cameroun{background:linear-gradient(90deg,#007a5e 0 33.4%,#ce1126 33.4% 66.7%,#fcd116 66.7%)}
+.drapeau.cameroun::after{content:"★";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);color:#fcd116;font-size:9px;line-height:1}
+.drapeau.mini{width:18px;height:12px;border-radius:2px}
+.drapeau.mini.cameroun::after{font-size:6px}
+#affiche-texte h1{font-family:"Titre";font-weight:400;font-size:min(13.5cqw,15.5vw);line-height:.98;margin:3cqw 0 1.4cqw;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#affiche-texte h1 em{font-style:italic;color:var(--or2);font-size:.6em;display:inline-block;margin:0 .08em}
+#affiche-texte .sous{font-size:max(15px,3.9cqw);font-weight:500}
+#affiche-texte .date{display:inline-block;margin-top:3.4cqw;padding:2cqw 4.4cqw;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-weight:700;font-size:max(14px,3.4cqw);letter-spacing:.06em}
+.defiler{margin-top:5cqw;font-size:max(11px,2.5cqw);font-weight:600;letter-spacing:.2em;text-transform:uppercase;animation:souffle 2.4s ease-in-out infinite}
+@keyframes souffle{0%,100%{opacity:.45}50%{opacity:1}}
+
+/* textes des films : petits, posés dans l'espace libre de chaque vidéo */
+.film-txt{color:var(--encre)}
+.kick{font-weight:700;font-size:max(10px,2.35cqw);letter-spacing:.22em;text-transform:uppercase;color:var(--vert)}
+.t-titre{font-family:"Titre";font-weight:400;line-height:1.06}
+/* film 1, colonne de droite */
+#b1 .t-titre{font-size:5.6cqw;margin-top:1.6cqw}
+#b1 p{font-size:max(13px,3.1cqw);line-height:1.4;font-weight:500;margin-top:1.8cqw}
+#b1 p b{font-weight:700}
+.origines{display:grid;gap:1.4cqw;margin-top:2.6cqw;font-size:max(12px,2.9cqw);font-weight:600}
+.origines div{display:flex;align-items:center;gap:8px}
+.origines span{font-weight:500;opacity:.8}
+.rebours{display:grid;grid-template-columns:auto auto;justify-content:start;gap:1.2cqw 4cqw;margin-top:2.6cqw}
+.rebours b{display:block;font-family:"Titre";font-weight:400;font-size:7.2cqw;line-height:1;color:var(--rouge)}
+.rebours span{display:block;font-size:max(9px,2.1cqw);font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-top:.4cqw}
+/* film 2, en haut */
+#b2{text-align:center}
+#b2 .pile{margin-top:1.8cqw}
+.heure{font-family:"Titre";font-weight:400;font-size:8.4cqw;line-height:1;color:var(--vert)}
+.moment{font-family:"Titre";font-weight:400;font-size:5cqw;line-height:1.1;margin-top:.8cqw}
+.lieu{font-size:max(12px,2.9cqw);font-weight:500;margin-top:1cqw;opacity:.85}
+/* film 3, le menu au centre */
+#b3{text-align:center}
+#b3 .t-titre{font-size:7cqw;color:var(--rouge)}
+#b3 h3{margin-top:1.4cqw}
+#b3 h3{font-weight:700;font-size:max(10px,2.35cqw);letter-spacing:.22em;text-transform:uppercase;color:var(--bleu)}
+#b3 ul{list-style:none;margin-top:1.4cqw}
+#b3 li{font-size:max(13px,3.3cqw);font-weight:600;line-height:1.25;padding:.6cqw 0}
+#b3 li small{display:block;font-size:max(10px,2.35cqw);font-weight:500;opacity:.75}
+
+/* fond crème final, avec un motif ndop très discret */
+#c-creme{background:radial-gradient(120% 70% at 50% 0%,#fbf4e6 0%,var(--creme) 60%,var(--creme2) 100%)}
+#c-creme::before{content:"";position:absolute;inset:0;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 3 41 22 22 41 3 22Z' fill='none' stroke='%231d3f8f' stroke-width='1'/%3E%3Ccircle cx='22' cy='22' r='2' fill='%23b8862e'/%3E%3C/svg%3E");background-size:44px 44px}
+
+/* pistes : de l'espace de défilement pour chaque film */
+#pistes{position:relative;z-index:1;pointer-events:none}
+#p-affiche{height:100vh;height:100svh}
+#p-f1{height:600vh} #p-f2{height:760vh} #p-f3{height:700vh}
+
+/* =========================================================
+   3. LA SUITE (sur le fond crème)
+   ========================================================= */
+#suite{position:relative;z-index:2}
+.bloc{position:relative;padding:14vh 22px 4vh;text-align:center;max-width:560px;margin:0 auto}
+.sur{font-weight:700;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--vert)}
+.grand{font-family:"Titre";font-weight:400;font-size:clamp(36px,10.5vw,52px);line-height:1.04;margin-top:10px}
+.texte{font-size:18px;line-height:1.55;margin-top:14px;color:#3d2f24}
+.carte{position:relative;margin-top:26px;padding:26px 20px;border-radius:26px;background:#fffaf0;box-shadow:0 24px 60px -20px rgba(90,50,20,.35),0 2px 0 rgba(255,255,255,.8) inset}
+.carte .nom{font-family:"Titre";font-size:30px;line-height:1.1}
+.carte .adr{font-size:17px;line-height:1.5;margin-top:8px;color:#4a3a2c}
+.boutons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:999px;font-weight:700;font-size:15px;letter-spacing:.03em;text-decoration:none;
+  color:#fff;background:linear-gradient(180deg,#a51d3f,#7c1230);box-shadow:0 12px 26px -10px rgba(124,18,48,.7);transition:transform .15s,opacity .3s}
+.btn:active{transform:scale(.96)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn.clair{color:var(--ebene);background:#fff;box-shadow:0 10px 24px -12px rgba(60,30,10,.4)}
+.btn.vert{background:linear-gradient(180deg,#137556,#0b4d37);box-shadow:0 12px 26px -10px rgba(13,91,66,.7)}
+.infos{display:grid;gap:12px;margin-top:18px;text-align:left}
+.infos div{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.45;color:#3d2f24}
+.infos svg{width:22px;height:22px;flex:none;stroke:var(--vert);fill:none;stroke-width:1.8;margin-top:1px}
+.pastilles{display:flex;justify-content:center;gap:14px;margin-top:22px}
+.pastilles i{width:54px;height:54px;border-radius:50%;box-shadow:0 10px 20px -8px rgba(0,0,0,.45),inset 0 -6px 12px rgba(0,0,0,.2);cursor:pointer;transition:transform .2s}
+.pastilles i:active{transform:scale(.9)}
+
+/* la palabre (réponse) */
+.question{margin-top:22px;text-align:left}
+.question label,.question .q{display:block;font-family:"Titre";font-size:24px;line-height:1.15;margin-bottom:12px;text-align:center}
+.champ{width:100%;padding:16px 18px;border-radius:16px;border:2px solid #e6d5b5;background:#fff;font:500 18px "Texte",sans-serif;color:var(--ebene);outline:none;text-align:center}
+textarea.champ{resize:none;min-height:84px;text-align:left;font-size:16px;line-height:1.4}
+.champ:focus{border-color:var(--or)}
+.choix{display:grid;gap:10px}
+.choix.deux{grid-template-columns:1fr 1fr}
+.opt{min-height:56px;padding:12px 14px;border-radius:16px;border:2px solid #e6d5b5;background:#fff;font-weight:600;font-size:17px;transition:background .2s,border-color .2s,color .2s}
+.opt small{display:block;font-weight:500;font-size:13px;color:#8a6a4a}
+.opt.choisi{background:var(--vert);border-color:var(--vert);color:#fff}
+.opt.choisi small{color:#cfe8dc}
+.cache{display:none!important}
+.perso{display:flex;gap:8px;align-items:center;margin-top:10px}
+.perso .age{order:-1}
+.perso .champ{flex:1;min-width:0;padding:13px 12px;font-size:16px}
+.perso .age{display:flex;border-radius:12px;overflow:hidden;border:2px solid #e6d5b5;flex:none}
+.perso .age button{height:48px;padding:0 10px;font-weight:600;font-size:13px;background:#fff;color:#8a6a4a}
+.perso .age button.choisi{background:var(--rouge);color:#fff}
+.perso .ote{width:32px;height:48px;font-size:24px;color:#a08060;flex:none}
+.plus{display:flex;align-items:center;gap:12px;margin:12px auto 0;padding:6px 16px 6px 6px;border-radius:999px;background:#f3e8d4;font-weight:700;font-size:16px;color:var(--rouge)}
+.plus .rond{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,#a51d3f,#7c1230);color:#fff;font-size:28px;font-weight:500;line-height:1;box-shadow:0 8px 18px -8px rgba(124,18,48,.8)}
+.plus .compte{min-width:26px;height:26px;padding:0 8px;border-radius:13px;background:var(--vert);color:#fff;font-size:13px;display:none;place-items:center}
+.plus .compte.vu{display:grid}
+.perso{overflow:hidden}
+.erreur{min-height:22px;margin-top:14px;text-align:center;font-weight:600;font-size:15px;color:var(--rouge)}
+.aide{font-size:14px;color:#8a6a4a;text-align:center;margin:-4px 0 10px}
+#envoyer{width:100%;margin-top:26px;min-height:58px;font-size:17px}
+#merci{margin-top:22px}
+#merci .grand{color:var(--vert)}
+
+/* le pacte : signer et sceller */
+#contrat{text-align:center;margin-top:30px;padding-top:26px;border-top:1px dashed rgba(80,50,20,.22)}
+.q-titre{font-family:"Titre";font-size:30px;line-height:1.1;margin-top:8px}
+#contrat .recap{font-size:18px;line-height:1.5;color:#3d2f24;margin-top:12px}
+#contrat .recap b{font-family:"Titre";font-weight:400;font-size:24px;color:var(--encre)}
+.zone-sign{position:relative;margin-top:16px}
+#signature{width:100%;height:140px;touch-action:none;cursor:crosshair}
+.zone-sign .ligne{position:absolute;left:8%;right:8%;bottom:26px;height:1px;background:repeating-linear-gradient(90deg,rgba(80,50,20,.35) 0 6px,transparent 6px 11px);pointer-events:none}
+.zone-sign .indice{position:absolute;left:0;right:0;top:44px;font-family:"Titre";font-style:italic;font-size:22px;color:rgba(80,50,20,.28);pointer-events:none;transition:opacity .4s}
+.outils{display:flex;justify-content:center;margin-top:4px}
+.outils button{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#a08060}
+#sceller{margin-top:16px;width:100%;min-height:58px;font-size:17px}
+#merci .cachet-mini{width:84px;height:84px;margin:0 auto 6px}
+#cachet{position:absolute;width:104px;height:104px;right:-6px;bottom:-22px;z-index:5;opacity:0;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(40,10,5,.45))}
+#cachet svg{width:100%;height:100%}
+#onde-cachet{position:absolute;width:104px;height:104px;right:-6px;bottom:-22px;border-radius:50%;border:3px solid var(--or2);opacity:0;pointer-events:none}
+#scelle{margin-top:34px}
+#scelle .grand{color:var(--vert);font-size:clamp(30px,8.5vw,42px)}
+
+.rebours.clair{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.rebours.clair div{min-width:70px;padding:12px 6px 10px;border-radius:16px;background:#fffaf0;box-shadow:0 12px 30px -16px rgba(90,50,20,.45)}
+.rebours.clair b{font-size:34px}
+.rebours.clair span{font-size:11px}
+.signature{padding:18vh 22px calc(14vh + env(safe-area-inset-bottom));text-align:center}
+.signature .grand{color:var(--rouge);margin-top:0}
+.signature .pays{color:var(--vert);font-size:12px;margin-top:14px}
+.apparait{opacity:0;transform:translateY(28px)}
+
+/* le cauri qui accompagne la lecture */
+#cauri{position:absolute;left:0;top:0;width:46px;height:58px;z-index:20;opacity:0;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
+#cauriCorps{position:absolute;inset:0;transform-origin:50% 85%;filter:drop-shadow(0 10px 8px rgba(70,40,10,.35))}
+#cauriCorps svg{width:100%;height:100%}
+#cauriOmbre{position:absolute;left:12%;right:12%;bottom:-5px;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(70,40,10,.45),rgba(70,40,10,0));opacity:0}
+
+#fete{position:fixed;inset:0;z-index:80;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.defiler,#anneau i{animation:none}}
+@media (min-aspect-ratio:4/5){
+  #intro .flou{display:block;position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(44px) brightness(.55) saturate(1.15)}
+  #vOuv{object-fit:contain!important;-webkit-mask:linear-gradient(90deg,transparent calc(50% - 28vh),#000 calc(50% - 21vh),#000 calc(50% + 21vh),transparent calc(50% + 28vh));mask:linear-gradient(90deg,transparent calc(50% - 28vh),#000 calc(50% - 21vh),#000 calc(50% + 21vh),transparent calc(50% + 28vh))}
+}
+#intro .flou{display:none}
+@media (min-aspect-ratio:4/5){#intro .flou{display:block}}
+</style>
+</head>
+<body>
+<button id="son" aria-label="Couper ou remettre le son">
+  <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="onde" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="coupe" d="M16 9l5 6M21 9l-5 6"/></svg>
+</button>
+
+<!-- 1. L'enveloppe -->
+<div id="intro">
+  <div class="flou" style="background-image:url(assets/ouverture-debut.jpg)"></div>
+  <video id="vOuv" muted playsinline preload="auto" poster="assets/ouverture-debut.jpg" src="assets/ouverture.mp4"></video>
+  <div class="voile"></div>
+  <div id="anneau"><i></i><i></i></div>
+  <div id="appel"><div class="t1" data-t="appel"></div><div class="t2" data-t="appel_sous"></div></div>
+</div>
+
+<!-- 2. La scène fixe -->
+<div id="scene" aria-hidden="false">
+  <div class="couche" id="c-affiche">
+    <div class="flou" style="background-image:url(assets/couple.webp)"></div>
+    <div class="cadre" data-fx=".5">
+      <img src="assets/couple.webp" alt="Nadia et Junior">
+      <div class="degrade"></div>
+      <div id="affiche-texte" class="boite" data-x0="0" data-x1="1">
+        <div class="pays"><span class="drapeau gabon"></span><span data-t="deux_pays"></span><span class="drapeau cameroun"></span></div>
+        <h1><span data-t="prenom1"></span> <em>&amp;</em> <span data-t="prenom2"></span></h1>
+        <div class="sous" data-t="se_marient"></div>
+        <div class="date" data-t="date_courte"></div>
+        <div class="defiler" data-t="defiler"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- film bordeaux : origines, date, compte à rebours (colonne libre à droite) -->
+  <div class="couche film" id="c-f1" data-dossier="f1" data-n="96">
+    <div class="flou" style="background-image:url(f1/048.webp)"></div>
+    <div class="cadre" data-fx=".62"><canvas></canvas>
+      <div class="boite film-txt halo" id="b1" data-x0=".6" data-x1=".95" data-y=".1">
+        <div class="pile">
+          <div class="beat" data-a=".14" data-b=".37">
+            <div class="kick" data-t="deux_pays"></div>
+            <div class="t-titre" data-t="f1_titre"></div>
+            <div class="origines">
+              <div><span class="drapeau mini gabon"></span><b data-t="prenom1"></b><span data-t="ville1"></span></div>
+              <div><span class="drapeau mini cameroun"></span><b data-t="prenom2"></b><span data-t="ville2"></span></div>
+            </div>
+          </div>
+          <div class="beat" data-a=".39" data-b=".6">
+            <div class="kick" data-t="f1_date_kick"></div>
+            <div class="t-titre" data-html="f1_date_titre"></div>
+            <p data-html="f1_date"></p>
+          </div>
+          <div class="beat" data-a=".62" data-b=".86">
+            <div class="kick" data-t="f1_rebours"></div>
+            <div class="rebours" data-rebours><div><b data-k="j">0</b><span data-t="jours"></span></div><div><b data-k="h">0</b><span data-t="heures"></span></div><div><b data-k="m">0</b><span data-t="minutes"></span></div><div><b data-k="s">0</b><span data-t="secondes"></span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- film émeraude : le déroulé (espace libre en haut) -->
+  <div class="couche film" id="c-f2" data-dossier="f2" data-n="96">
+    <div class="flou" style="background-image:url(f2/048.webp)"></div>
+    <div class="cadre" data-fx=".5"><canvas></canvas>
+      <div class="boite film-txt halo" id="b2" data-x0=".1" data-x1=".9" data-y=".045">
+        <div class="kick" data-t="deroule_titre"></div>
+        <div class="pile" id="moments"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- film ndop : le menu (espace libre au centre) -->
+  <div class="couche film" id="c-f3" data-dossier="f3" data-n="96">
+    <div class="flou" style="background-image:url(f3/048.webp)"></div>
+    <div class="cadre" data-fx=".42"><canvas></canvas>
+      <div class="boite film-txt halo" id="b3" data-x0=".08" data-x1=".66" data-y=".37" data-cles="[[0,0.1,0.62,0.43],[0.22,0.08,0.56,0.46],[0.3,0.1,0.56,0.46],[0.56,0.28,0.76,0.5],[1,0.28,0.76,0.5]]">
+        <div class="pile" id="menu"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="couche" id="c-creme"></div>
+</div>
+
+<div id="pistes"><div id="p-affiche"></div><div id="p-f1"></div><div id="p-f2"></div><div id="p-f3"></div></div>
+
+<!-- 3. La suite -->
+<main id="suite">
+  <section class="bloc" id="sec-lieu">
+    <div class="sur apparait" data-t="lieu_sur"></div>
+    <div class="grand apparait" data-t="lieu_titre"></div>
+    <div class="carte apparait" data-cauri=".82">
+      <div class="nom" data-t="lieu_nom"></div>
+      <div class="adr" data-html="lieu_adresse"></div>
+      <div class="boutons"><a class="btn vert" id="maps" target="_blank" rel="noopener" data-t="maps"></a><a class="btn clair" id="waze" target="_blank" rel="noopener">Waze</a></div>
+      <div class="infos" id="infos"></div>
+    </div>
+  </section>
+
+  <section class="bloc" id="sec-tenue">
+    <div class="sur apparait" data-t="tenue_sur"></div>
+    <div class="grand apparait" data-t="tenue_titre"></div>
+    <p class="texte apparait" data-t="tenue"></p>
+    <div class="pastilles apparait" id="pastilles" data-cauri=".5"></div>
+  </section>
+
+  <section class="bloc" id="sec-reponse">
+    <div class="sur apparait" data-t="reponse_sur"></div>
+    <div class="grand apparait" data-t="reponse_titre"></div>
+    <p class="texte apparait" data-t="reponse_texte"></p>
+    <div class="carte apparait" id="formulaire" data-cauri=".16">
+      <div class="question"><label for="nom" data-t="q_nom"></label><input class="champ" id="nom" autocomplete="name" data-ph="q_nom_ph"></div>
+      <div class="question" id="q-personnes"><div class="q" data-t="q3"></div><p class="aide" data-t="q3_aide"></p>
+        <div id="liste-personnes"></div>
+        <button class="plus" id="ajout" aria-label="Ajouter une personne"><span class="rond">+</span><span class="lib" data-t="ajout"></span><span class="compte" id="compte"></span></button></div>
+      <div class="question" id="q-presence"><div class="q" data-t="q1"></div>
+        <div class="choix deux"><button class="opt" data-q="presence" data-v="oui" data-t="q1_oui"></button><button class="opt" data-q="presence" data-v="non" data-t="q1_non"></button></div></div>
+      <div id="si-oui">
+        <div class="question"><div class="q" data-t="q2"></div><div class="choix" id="plats"></div></div>
+        <div class="question"><label for="allergies" data-t="q_allergies"></label><p class="aide" data-t="q_allergies_aide"></p><textarea class="champ" id="allergies" data-ph="q_allergies_ph"></textarea></div>
+        <div class="question"><label for="chanson" data-t="q4"></label><p class="aide" data-t="q4_aide"></p><input class="champ" id="chanson" data-ph="q4_ph"></div>
+      </div>
+      <div id="contrat">
+        <div class="sur" data-t="pacte_sur"></div>
+        <div class="q-titre" data-t="pacte_titre"></div>
+        <p class="recap" id="recap"></p>
+        <div class="zone-sign"><canvas id="signature"></canvas><div class="ligne"></div><div class="indice" data-t="signe_ici"></div><div id="onde-cachet"></div><div id="cachet"></div></div>
+        <div class="outils"><button id="effacer" data-t="effacer"></button></div>
+      </div>
+      <p class="erreur" id="erreur"></p>
+      <button class="btn vert" id="envoyer" data-t="envoyer"></button>
+      <div id="merci" class="cache"><div class="grand" id="merci-titre"></div><p class="texte" id="merci-texte"></p>
+        <div class="boutons"><a class="btn vert" id="agenda" target="_blank" rel="noopener" data-t="agenda"></a><button class="btn clair" id="modifier" data-t="modifier"></button></div></div>
+    </div>
+  </section>
+
+  <section class="bloc" id="sec-rebours">
+    <div class="sur apparait" data-t="rebours_sur"></div>
+    <div class="grand apparait" data-t="rebours_titre"></div>
+    <div class="rebours clair apparait" data-rebours data-cauri=".92"><div><b data-k="j">0</b><span data-t="jours"></span></div><div><b data-k="h">0</b><span data-t="heures"></span></div><div><b data-k="m">0</b><span data-t="minutes"></span></div><div><b data-k="s">0</b><span data-t="secondes"></span></div></div>
+    <div class="boutons apparait"><a class="btn vert" id="agenda2" target="_blank" rel="noopener" data-t="agenda"></a></div>
+  </section>
+
+  <footer class="signature">
+    <div class="grand apparait" id="noms-fin" data-cauri=".5"><span data-t="prenom1"></span> &amp; <span data-t="prenom2"></span></div>
+    <div class="pays apparait"><span class="drapeau gabon"></span><span data-t="deux_pays"></span><span class="drapeau cameroun"></span></div>
+    <p class="texte apparait" data-t="limite"></p>
+  </footer>
+
+  <div id="cauri" role="button" aria-label="Cauri" tabindex="0"><div id="cauriCorps"></div><div id="cauriOmbre"></div></div>
+</main>
+
+<canvas id="fete"></canvas>
+
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script>
+{
+/* =========================================================
+   CONFIGURATION — tout ce qui se personnalise est ici
+   ========================================================= */
+const CONFIG = {
+  mariage: {
+    debut: "2027-08-14T13:30:00+02:00",   // heure du premier rendez-vous (compte à rebours)
+    fin: "2027-08-15T04:00:00+02:00",
+  },
+  // Où envoyer les réponses (POST JSON). Vide : gardées sur l'appareil de l'invité.
+  collecte: { url: "" },
+  musique: { volume: .7 },
+  initiales: "N & J",
+  textes: {
+    prenom1: "Nadia", prenom2: "Junior",
+    ville1: "Libreville", ville2: "Douala",
+    deux_pays: "Gabon · Cameroun",
+    appel: "Vous avez reçu une invitation",
+    appel_sous: "Touchez l'enveloppe pour l'ouvrir",
+    se_marient: "se marient, et vous êtes invités",
+    date_courte: "Samedi 14 août 2027",
+    defiler: "Faites défiler",
+    f1_titre: "Deux pays, deux familles, une seule fête",
+    f1_date_kick: "Rendez-vous",
+    f1_date_titre: "Samedi<br>14 août 2027",
+    f1_date: "En France, au <b>Domaine des Deux Rives</b>, à Lagny-sur-Marne (77)",
+    f1_rebours: "Le grand jour arrive dans",
+    jours: "jours", heures: "heures", minutes: "min", secondes: "sec",
+    deroule_titre: "Le déroulé de la journée",
+    menu_titre: "Le menu",
+    lieu_sur: "Le lieu",
+    lieu_titre: "On vous attend ici",
+    lieu_nom: "Domaine des Deux Rives",
+    lieu_adresse: "8 chemin des Deux Rives<br>77400 Lagny-sur-Marne",
+    maps: "Itinéraire",
+    tenue_sur: "La tenue",
+    tenue_titre: "Venez en couleurs",
+    tenue: "Pagne, wax, ndop, kaba ou toghu : sortez vos plus beaux tissus. Les couleurs du jour, touchez-les :",
+    reponse_sur: "La palabre",
+    reponse_titre: "La famille t'attend",
+    reponse_texte: "Quelques questions, et ta place est gardée. Réponse souhaitée avant le 14 juin 2027.",
+    q_nom: "Ton prénom et ton nom", q_nom_ph: "Prénom Nom",
+    q1: "Seras-tu des nôtres ?", q1_oui: "Oui, je viens !", q1_non: "Hélas, non",
+    q3: "Qui vient avec toi ?", q3_aide: "Appuie sur + pour chaque personne qui t'accompagne, adulte ou enfant.",
+    ajout: "Ajouter des personnes", personne_ph: "Prénom et nom", adulte: "Adulte", enfant: "Enfant",
+    q2: "Qu'est-ce qu'on te sert ?",
+    q_allergies: "Allergies ou régime ?",
+    q_allergies_aide: "Pour toi ou les personnes qui t'accompagnent",
+    q_allergies_ph: "Ex. : allergie aux arachides, sans porc, végétarien…",
+    q4: "Ta chanson pour le bal ?", q4_aide: "Le titre qui te fera monter sur la piste, on l'ajoute à la playlist", q4_ph: "Titre et artiste",
+    envoyer: "Sceller ma réponse", envoyer_non: "Envoyer ma réponse",
+    err_nom: "Écris ton prénom et ton nom.", err_presence: "Dis-nous si tu viens.", err_signe: "Signe le contrat juste au-dessus.",
+    merci_titre: "C'est scellé !",
+    agenda: "Ajouter au calendrier", modifier: "Modifier ma réponse",
+    pacte_sur: "Le pacte",
+    pacte_titre: "Le contrat",
+    pacte_recap: "Moi, <b>{nom}</b>, je serai là le samedi 14 août 2027 pour fêter Nadia & Junior.",
+    invite_par_defaut: "invité de la famille",
+    signe_ici: "Signe ici",
+    effacer: "Effacer",
+    sceller: "Sceller ma promesse",
+    scelle_titre: "C'est scellé !",
+    scelle_texte: "{prenom}, c'est officiel : ta place est gardée{n}. Rendez-vous le samedi 14 août 2027, on t'attend.",
+    non_texte: "{prenom}, tu vas nous manquer. Merci d'avoir répondu.",
+    non_titre: "Merci !",
+    rebours_sur: "Plus que",
+    rebours_titre: "Avant le grand jour",
+    limite: "Merci de répondre avant le 14 juin 2027. On a hâte de danser avec vous.",
+  },
+  // Le déroulé (film émeraude)
+  moments: [
+    { heure: "13 h 30", titre: "Mariage civil", lieu: "Mairie de Lagny-sur-Marne" },
+    { heure: "15 h 30", titre: "Cérémonie et bénédiction", lieu: "Domaine des Deux Rives, dans le jardin" },
+    { heure: "18 h 00", titre: "Vin d'honneur", lieu: "Cocktail, photos et tam-tam" },
+    { heure: "20 h 30", titre: "Le dîner", lieu: "Les saveurs du Gabon et du Cameroun" },
+    { heure: "23 h 00", titre: "Ouverture du bal", lieu: "Makossa, bikutsi, ndombolo… jusqu'au bout de la nuit" },
+  ],
+  // Le menu (film ndop)
+  menu: [
+    { titre: "Entrées", plats: [["Salade d'avocat et crevettes", ""], ["Brochettes de bœuf soya", "épices du marché de Douala"], ["Alloco", "bananes plantains dorées"]] },
+    { titre: "Plats", plats: [["Ndolé aux crevettes", "et miondo · Cameroun"], ["Poulet nyembwe", "riz parfumé · Gabon"], ["Poisson braisé", "bâtons de manioc"]] },
+    { titre: "Desserts", plats: [["Pièce montée", ""], ["Salade de fruits exotiques", "mangue, ananas, papaye"], ["Beignets soufflés", "au sucre"]] },
+  ],
+  infos: [
+    ["voiture", "Parking gratuit sur place."],
+    ["train", "RER E, gare de Lagny-Thorigny : une navette vous attend à 15 h."],
+    ["lit", "Hôtels proches : liste envoyée sur demande."],
+  ],
+  couleurs: [["#0d5b42", "vert émeraude"], ["#c99a3c", "or"], ["#8e1634", "bordeaux"], ["#1f3f9e", "bleu roi"]],
+  plats_rsvp: [["ndole", "Ndolé aux crevettes", "Cameroun"], ["nyembwe", "Poulet nyembwe", "Gabon"], ["poisson", "Poisson braisé", "pour tous"]],
+};
+const T = CONFIG.textes;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const memoire = { get(k) { try { return JSON.parse(localStorage.getItem("nj_" + k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem("nj_" + k, JSON.stringify(v)); } catch (e) {} } };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+gsap.registerPlugin(ScrollTrigger);
+
+/* textes */
+$$("[data-t]").forEach(e => { if (T[e.dataset.t] != null) e.textContent = T[e.dataset.t]; });
+$$("[data-html]").forEach(e => { if (T[e.dataset.html] != null) e.innerHTML = T[e.dataset.html]; });
+$$("[data-ph]").forEach(e => e.placeholder = T[e.dataset.ph] || "");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* liens agenda et itinéraire */
+const ymd = d => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const agenda = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(`Mariage de ${T.prenom1} & ${T.prenom2}`) +
+  "&dates=" + ymd(CONFIG.mariage.debut) + "/" + ymd(CONFIG.mariage.fin) + "&location=" + encodeURIComponent(T.lieu_nom + ", " + T.lieu_adresse.replace("<br>", ", ")) +
+  "&details=" + encodeURIComponent("On a hâte de vous voir !");
+["#agenda", "#agenda2"].forEach(s => $(s).href = agenda);
+const q = encodeURIComponent(T.lieu_adresse.replace("<br>", " ") + " France");
+$("#maps").href = "https://www.google.com/maps/search/?api=1&query=" + q;
+$("#waze").href = "https://waze.com/ul?q=" + q + "&navigate=yes";
+
+/* =========================================================
+   SONS : tam-tam à l'ouverture, musique, youyous à la réponse
+   ========================================================= */
+const Son = (() => {
+  let muet = memoire.get("muet") === true, pret = false;
+  const musique = new Audio("assets/musique.mp3"); musique.loop = true; musique.preload = "auto";
+  const tamtam = new Audio("assets/tamtam.mp3"); tamtam.preload = "auto";
+  const youyou = new Audio("assets/youyous.mp3"); youyou.preload = "auto";
+  const tous = [musique, tamtam, youyou];
+  function appliquer() { tous.forEach(a => a.muted = muet); $("#son").classList.toggle("muet", muet); }
+  function fondu(a, v, d) { const v0 = a.volume, t0 = performance.now(); (function f(t) { const k = clamp((t - t0) / d); try { a.volume = v0 + (v - v0) * k; } catch (e) {} if (k < 1) requestAnimationFrame(f); })(t0); }
+  function lancer() { if (!pret || muet || !musique.paused) return; musique.play().catch(() => {}); }
+  appliquer();
+  $("#son").addEventListener("click", () => { muet = !muet; memoire.set("muet", muet); appliquer(); lancer(); });
+  // si le navigateur a refusé la lecture, le premier geste suivant la relance
+  ["pointerdown", "touchstart", "keydown", "wheel"].forEach(ev => addEventListener(ev, lancer, { passive: true }));
+  return {
+    ouvrir() { pret = true; tamtam.currentTime = 0; tamtam.play().catch(() => {});
+      musique.volume = .25; musique.play().catch(() => {}); fondu(musique, CONFIG.musique.volume, 2500); },
+    youyous() { youyou.currentTime = 0; youyou.play().catch(() => {}); fondu(musique, CONFIG.musique.volume * .35, 400); setTimeout(() => fondu(musique, CONFIG.musique.volume, 2500), 4200); },
+    frappe() { tamtam.currentTime = 0; tamtam.play().catch(() => {}); },
+  };
+})();
+
+/* =========================================================
+   1. OUVERTURE DE L'ENVELOPPE
+   ========================================================= */
+document.documentElement.classList.add("ferme");
+const vOuv = $("#vOuv"), intro = $("#intro");
+function placerAnneau() {
+  const a = $("#anneau"); if (!a) return;
+  const W = innerWidth, H = innerHeight, large = W / H > .8, s = (large ? Math.min : Math.max)(W / 720, H / 1280), fx = .5, fy = .385;
+  a.style.left = (W - 720 * s) / 2 + 720 * s * fx + "px"; a.style.top = (H - 1280 * s) / 2 + 1280 * s * fy + "px";
+}
+placerAnneau(); addEventListener("resize", placerAnneau);
+gsap.from("#appel > *", { opacity: 0, y: 16, duration: 1.2, stagger: .25, delay: .3 });
+let ouvert = false;
+intro.addEventListener("click", ouvrir);
+function ouvrir() {
+  if (ouvert) return; ouvert = true; Son.ouvrir();
+  gsap.to(["#appel", "#anneau", "#intro .voile"], { opacity: 0, duration: .5 });
+  vOuv.play().catch(() => finOuverture());
+  vOuv.addEventListener("timeupdate", () => { if (vOuv.duration && vOuv.currentTime > vOuv.duration - .45) finOuverture(); });
+  vOuv.addEventListener("ended", finOuverture);
+  setTimeout(finOuverture, 12000);
+}
+let fini = false;
+function finOuverture() {
+  if (fini) return; fini = true;
+  document.documentElement.classList.remove("ferme"); scrollTo(0, 0);
+  gsap.to(intro, { opacity: 0, duration: 1.2, ease: "power2.inOut", onComplete() { intro.remove(); ScrollTrigger.refresh(); } });
+  gsap.from("#affiche-texte > *", { opacity: 0, y: 26, duration: 1.1, stagger: .16, delay: .5, ease: "power3.out" });
+  gsap.fromTo("#c-affiche .cadre > img", { scale: 1.06 }, { scale: 1, duration: 3, ease: "power2.out" });
+}
+
+/* =========================================================
+   2. LA SCÈNE : affiche → films → fond crème, en fondus qui montent
+   ========================================================= */
+// textes des films 2 et 3 (fenêtres de défilement réparties)
+const repartir = (n, a, b) => Array.from({ length: n }, (_, i) => { const pas = (b - a) / n; return [a + i * pas, a + (i + 1) * pas - .015]; });
+const fM = repartir(CONFIG.moments.length, .12, .86);
+$("#moments").innerHTML = CONFIG.moments.map((m, i) => `<div class="beat" data-a="${fM[i][0].toFixed(3)}" data-b="${fM[i][1].toFixed(3)}">
+  <div class="heure">${m.heure}</div><div class="moment">${m.titre}</div><div class="lieu">${m.lieu}</div></div>`).join("");
+const fMe = [[.05, .28], [.64, .81], [.83, .99]];
+$("#menu").innerHTML = CONFIG.menu.map((m, i) => `<div class="beat" data-a="${fMe[i][0].toFixed(3)}" data-b="${fMe[i][1].toFixed(3)}">
+  <div class="t-titre">${T.menu_titre}</div><h3>${m.titre}</h3><ul>${m.plats.map(p => `<li>${p[0]}${p[1] ? `<small>${p[1]}</small>` : ""}</li>`).join("")}</ul></div>`).join("");
+
+const IW = 540, IH = 960; // format des vidéos (9:16)
+// position de la vidéo à l'écran : plein écran sur mobile, entière au centre sur ordinateur
+function rect(fx) {
+  const W = innerWidth, H = innerHeight;
+  const s = W / H > .8 ? H / IH : Math.max(W / IW, H / IH), w = IW * s, h = IH * s;
+  return { x: (W - w) * fx, y: (H - h) / 2, w, h };
+}
+const couches = [];
+$$(".couche").forEach(el => {
+  const c = { el, cadre: el.querySelector(".cadre"), cv: el.querySelector(".cadre > canvas"), boites: [...el.querySelectorAll(".boite")], beats: [...el.querySelectorAll(".beat")] };
+  if (c.cv) {
+    c.N = +el.dataset.n; c.dossier = el.dataset.dossier; c.cx = c.cv.getContext("2d"); c.images = new Array(c.N); c.cur = -1; c.voulu = 0; c.charge = false;
+  }
+  couches.push(c);
+});
+function charger(c) {
+  if (c.charge || !c.cv) return; c.charge = true;
+  const ordre = []; for (let i = 0; i < c.N; i += 6) ordre.push(i); for (let i = 0; i < c.N; i++) if (i % 6) ordre.push(i);
+  ordre.forEach(i => { const im = new Image(); im.decoding = "async"; im.onload = () => { im.ok = true; if (Math.abs(i - c.voulu) < 4) dessiner(c, c.voulu, true); };
+    im.src = `${c.dossier}/${String(i + 1).padStart(3, "0")}.webp`; c.images[i] = im; });
+}
+function proche(c, i) { for (let k = 0; k < c.N; k++) { const a = c.images[i - k], b = c.images[i + k]; if (a && a.ok) return a; if (b && b.ok) return b; } return null; }
+function dessiner(c, i, force) {
+  if (i === c.cur && !force) return; const im = proche(c, i); if (!im) return; c.cur = i;
+  c.cx.drawImage(im, 0, 0, c.cv.width, c.cv.height);
+}
+function mise() {
+  const W = innerWidth, d = Math.min(devicePixelRatio || 1, 2);
+  couches.forEach(c => {
+    if (!c.cadre) return; const r = rect(+c.cadre.dataset.fx);
+    Object.assign(c.cadre.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+    if (c.cv) { c.cv.width = Math.round(r.w * d); c.cv.height = Math.round(r.h * d); dessiner(c, c.voulu, true); }
+    // chaque bloc de texte reste dans la partie visible de la vidéo
+    c.r = r;
+    c.boites.forEach(b => { if (b.dataset.cles) b.cles = JSON.parse(b.dataset.cles); placer(c, b, +b.dataset.x0, +b.dataset.x1, b.dataset.y); });
+  });
+  calculer(); yv = -1;
+}
+function placer(c, b, x0, x1, y) {
+  const r = c.r, W = innerWidth, visG = Math.max(0, -r.x) + 16, visD = Math.min(r.w, W - r.x) - 16;
+  const g = Math.max(x0 * r.w, visG), dr = Math.min(x1 * r.w, visD);
+  b.style.left = g + "px"; b.style.width = (dr - g) + "px"; if (y != null && y !== "") b.style.top = (+y * r.h) + "px";
+}
+function suivre(c, b, p) { // le bloc suit l'espace libre de la vidéo
+  const k = b.cles; let i = 0; while (i < k.length - 2 && p > k[i + 1][0]) i++;
+  const [p0, ...a] = k[i], [p1, ...z] = k[i + 1], t = lisse(clamp((p - p0) / (p1 - p0)));
+  placer(c, b, a[0] + (z[0] - a[0]) * t, a[1] + (z[1] - a[1]) * t, a[2] + (z[2] - a[2]) * t);
+}
+// repères de défilement (en px) pour chaque couche
+let rep = [];
+function calculer() {
+  const vh = innerHeight, top = id => $(id).offsetTop, fondu = vh * .9;
+  const s1 = top("#p-f1"), s2 = top("#p-f2"), s3 = top("#p-f3"), sc = $("#suite").offsetTop - vh;
+  rep = [null, [s1 - fondu, s1, s2], [s2 - fondu, s2, s3], [s3 - fondu, s3, sc - vh * .8], [sc - vh * .8, sc, Infinity]];
+}
+const lisse = t => t * t * (3 - 2 * t);
+function voile(el, k) { // fondu qui monte du bas
+  if (k <= 0) { el.style.visibility = "hidden"; return; }
+  el.style.visibility = "visible";
+  if (k >= 1) { el.style.webkitMaskImage = el.style.maskImage = "none"; return; }
+  const m = `linear-gradient(to top,#000 ${k * 160 - 60}%,transparent ${k * 160}%)`; el.style.webkitMaskImage = el.style.maskImage = m;
+}
+function majBeats(c, p) {
+  c.beats.forEach(b => { const a = +b.dataset.a, z = +b.dataset.b, f = .03; let o = 0;
+    if (p > a && p < z) o = lisse(clamp(Math.min((p - a) / f, (z - p) / f)));
+    b.style.opacity = o; b.style.transform = `translateY(${(1 - o) * 14}px)`; });
+}
+let yl = 0, yv = -1;
+function rendre() {
+  const y = scrollY; yl += (y - yl) * (reduit ? 1 : .16); if (Math.abs(y - yl) < .3) yl = y;
+  if (yl !== yv) { yv = yl;
+    // l'affiche s'éloigne doucement
+    const a = couches[0]; const k0 = clamp(yl / innerHeight);
+    a.cadre.style.transform = `translateY(${-k0 * 6}%) scale(${1 + k0 * .05})`; $("#affiche-texte").style.opacity = 1 - clamp(k0 * 1.6);
+    for (let i = 1; i < couches.length; i++) {
+      const c = couches[i], [d, s, f] = rep[i] || [0, 0, 0];
+      voile(c.el, lisse(clamp((yl - d) / (s - d))));
+      if (c.cv) {
+        if (yl > d - innerHeight * 2.5 && yl < f + innerHeight * 1.5) charger(c);
+        const p = clamp((yl - d) / (f - d)); c.voulu = Math.min(c.N - 1, Math.round(p * (c.N - 1)));
+        if (yl > d && yl < f + innerHeight) dessiner(c, c.voulu); majBeats(c, p); c.boites.forEach(b => b.cles && suivre(c, b, p));
+      }
+    }
+  }
+  requestAnimationFrame(rendre);
+}
+addEventListener("resize", mise);
+mise(); requestAnimationFrame(rendre);
+charger(couches[1]);
+
+/* compte à rebours (partout où il apparaît) */
+const fin = new Date(CONFIG.mariage.debut).getTime();
+(function rb() { const d = Math.max(0, fin - Date.now()), v = { j: Math.floor(d / 864e5), h: String(Math.floor(d / 36e5) % 24).padStart(2, "0"), m: String(Math.floor(d / 6e4) % 60).padStart(2, "0"), s: String(Math.floor(d / 1e3) % 60).padStart(2, "0") };
+  $$("[data-rebours] [data-k]").forEach(e => e.textContent = v[e.dataset.k]); setTimeout(rb, 1000); })();
+
+/* =========================================================
+   3. LA SUITE
+   ========================================================= */
+const ICO = { voiture: '<path d="M3 16v-4l2-5h14l2 5v4z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
+  train: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/>', lit: '<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>' };
+$("#infos").innerHTML = CONFIG.infos.map(([i, t]) => `<div><svg viewBox="0 0 24 24">${ICO[i]}</svg><span>${t}</span></div>`).join("");
+$("#pastilles").innerHTML = CONFIG.couleurs.map(([c, n]) => `<i style="background:${c}" title="${n}" data-c="${c}"></i>`).join("");
+$("#pastilles").addEventListener("click", e => { const p = e.target.closest("i"); if (!p) return; const r = p.getBoundingClientRect();
+  gsap.fromTo(p, { scale: .8 }, { scale: 1, duration: .6, ease: "elastic.out(1.2,.4)" }); Fete.jet(r.left + r.width / 2, r.top + r.height / 2, 26, [p.dataset.c]); });
+
+$$(".apparait").forEach(el => gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } }));
+
+/* la palabre : réponse, personnes, contrat signé et scellé */
+const reponse = memoire.get("reponse3") || {};
+$("#plats").innerHTML = CONFIG.plats_rsvp.map(([v, t, s]) => `<button class="opt" data-q="plat" data-v="${v}">${t}<small>${s}</small></button>`).join("");
+const prenom = () => (reponse.nom || "").trim().split(" ")[0];
+const tremble = sel => gsap.fromTo(sel, { x: -8 }, { x: 0, duration: .5, ease: "elastic.out(1,.3)" });
+function erreur(t) { $("#erreur").textContent = t || ""; if (t) tremble("#erreur"); }
+function presence(v) { // « non » : on cache le repas et le contrat
+  const oui = v !== "non";
+  ["#si-oui", "#contrat", "#q-personnes"].forEach(sel => $(sel).classList.toggle("cache", !oui));
+  $("#envoyer").textContent = oui ? T.envoyer : T.envoyer_non; ScrollTrigger.refresh();
+}
+$("#formulaire").addEventListener("click", e => {
+  const o = e.target.closest(".opt"); if (!o) return;
+  const qn = o.dataset.q; o.parentNode.querySelectorAll(".opt").forEach(x => x.classList.toggle("choisi", x === o)); reponse[qn] = o.dataset.v;
+  const r = o.getBoundingClientRect(); Fete.jet(r.left + r.width / 2, r.top + r.height / 2, 10);
+  if (qn === "presence") { presence(o.dataset.v); erreur(); }
+});
+function majCompte() { const n = $$("#liste-personnes .perso").length; $("#compte").textContent = n; $("#compte").classList.toggle("vu", n > 0); }
+function ajouterPersonne(anime = true, pe) {
+  const l = document.createElement("div"); l.className = "perso";
+  l.innerHTML = `<div class="age"><button class="choisi" data-a="adulte">${T.adulte}</button><button data-a="enfant">${T.enfant}</button></div><input class="champ" placeholder="${T.personne_ph}"><button class="ote" aria-label="Retirer">×</button>`;
+  if (pe) { l.querySelector("input").value = pe.nom; l.querySelectorAll(".age button").forEach(x => x.classList.toggle("choisi", x.dataset.a === pe.age)); }
+  $("#liste-personnes").append(l); majCompte(); ScrollTrigger.refresh();
+  if (!anime) return;
+  gsap.from(l, { height: 0, opacity: 0, marginTop: 0, duration: .45, ease: "power3.out", clearProps: "height,marginTop" });
+  gsap.from(l.children, { x: -24, opacity: 0, duration: .5, stagger: .07, delay: .1, ease: "back.out(2)" });
+  gsap.fromTo("#ajout .rond", { rotation: 0, scale: .8 }, { rotation: 180, scale: 1, duration: .5, ease: "back.out(2.5)" });
+  gsap.fromTo("#compte", { scale: 1.6 }, { scale: 1, duration: .5, ease: "elastic.out(1.2,.4)" });
+  const r = $("#ajout .rond").getBoundingClientRect(); Fete.jet(r.left + r.width / 2, r.top + r.height / 2, 12);
+  setTimeout(() => l.querySelector("input").focus({ preventScroll: true }), 250);
+}
+$("#ajout").addEventListener("click", () => ajouterPersonne(true));
+$("#liste-personnes").addEventListener("click", e => {
+  const a = e.target.closest(".age button"); if (a) { a.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("choisi", x === a)); return; }
+  const x = e.target.closest(".ote"); if (x) { const l = x.closest(".perso"); gsap.to(l, { height: 0, opacity: 0, marginTop: 0, duration: .35, ease: "power2.in", onComplete() { l.remove(); majCompte(); ScrollTrigger.refresh(); } }); }
+});
+function majRecap() { $("#recap").innerHTML = T.pacte_recap.replace("{nom}", esc(reponse.nom || T.invite_par_defaut)); }
+$("#nom").addEventListener("input", () => { reponse.nom = $("#nom").value.trim(); majRecap(); erreur(); });
+
+/* le contrat : signature au doigt ou à la souris */
+const Contrat = (() => {
+  const cv = $("#signature"), cx = cv.getContext("2d"); let dessin = false, der = null, long = 0, bloque = false;
+  function taille() { const d = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+    if (cv.width === Math.round(w * d) && cv.height === Math.round(h * d)) return;
+    const copie = long ? cv.toDataURL() : null; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cx.setTransform(d, 0, 0, d, 0, 0);
+    cx.lineCap = cx.lineJoin = "round"; cx.strokeStyle = cx.fillStyle = "#1d2a5c";
+    if (copie) { const im = new Image(); im.onload = () => { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(im, 0, 0, cv.width, cv.height); cx.restore(); }; im.src = copie; } }
+  new ResizeObserver(taille).observe(cv);
+  const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
+  cv.addEventListener("pointerdown", e => { if (bloque) return; e.preventDefault(); taille();
+    dessin = true; der = pt(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    gsap.to(".zone-sign .indice", { opacity: 0, duration: .3 }); cx.beginPath(); cx.arc(der.x, der.y, 1.6, 0, 6.29); cx.fill(); });
+  cv.addEventListener("pointermove", e => { if (!dessin) return; const p = pt(e), v = Math.hypot(p.x - der.x, p.y - der.y) / Math.max(1, p.t - der.t);
+    cx.lineWidth = clamp(4 - v * 1.2, 2, 4); cx.beginPath(); cx.moveTo(der.x, der.y); cx.lineTo(p.x, p.y); cx.stroke();
+    long += Math.hypot(p.x - der.x, p.y - der.y); der = p; if (long > 30) erreur(); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => cv.addEventListener(ev, () => dessin = false));
+  function effacer() { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.restore(); long = 0; gsap.to(".zone-sign .indice", { opacity: 1, duration: .3 }); }
+  $("#effacer").addEventListener("click", () => { if (!bloque) effacer(); });
+  // le cachet de cire (forme irrégulière, initiales en relief)
+  const pts = []; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, r = 46 + (Math.sin(i * 2.7) + Math.cos(i * 1.3)) * 2.6; pts.push([(60 + Math.cos(a) * r).toFixed(1), (60 + Math.sin(a) * r).toFixed(1)]); }
+  $("#cachet").innerHTML = `<svg viewBox="0 0 120 120"><defs>
+    <radialGradient id="cire" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#1f8a63"/><stop offset=".6" stop-color="#0d5b42"/><stop offset="1" stop-color="#073626"/></radialGradient>
+    <radialGradient id="creux" cx="50%" cy="50%" r="50%"><stop offset=".7" stop-color="#0b4a35"/><stop offset="1" stop-color="#0e6247"/></radialGradient></defs>
+    <path d="M${pts.map(p => p.join(" ")).join(" L")} Z" fill="url(#cire)"/>
+    <circle cx="60" cy="60" r="34" fill="url(#creux)" stroke="#0a3f2d" stroke-width="2"/>
+    <circle cx="60" cy="60" r="30" fill="none" stroke="#2aa77a" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 3"/>
+    <text x="60" y="68" text-anchor="middle" font-family="Titre,serif" font-size="22" fill="#0a3a29" stroke="#3fbf8f" stroke-opacity=".35" stroke-width=".6">${esc(CONFIG.initiales)}</text>
+    <ellipse cx="44" cy="40" rx="12" ry="6" fill="#fff" opacity=".18" transform="rotate(-30 44 40)"/></svg>`;
+  return {
+    signe: () => long > 30,
+    image: () => long ? cv.toDataURL("image/png") : "",
+    dessiner(src) { if (!src) return; taille(); const im = new Image(); im.onload = () => { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(im, 0, 0, cv.width, cv.height); cx.restore(); long = 99; $(".zone-sign .indice").style.opacity = 0; }; im.src = src; },
+    bloquer(b) { bloque = b; $(".outils").classList.toggle("cache", b); },
+    effacer, taille,
+    sceller(anime) {
+      if (!anime) { gsap.set("#cachet", { opacity: 1, scale: 1, rotation: -8 }); return Promise.resolve(); }
+      Son.frappe(); setTimeout(() => Son.youyous(), 450);
+      return new Promise(fin => gsap.timeline({ onComplete: fin })
+        .fromTo("#cachet", { opacity: 0, scale: 2.6, rotation: -40, y: -60 }, { opacity: 1, scale: 1, rotation: -8, y: 0, duration: .55, ease: "power3.in" })
+        .add(() => { const r = $("#cachet").getBoundingClientRect(); Fete.jet(r.left + r.width / 2, r.top + r.height / 2, 40, ["#c99a3c", "#e7c27a", "#0d5b42"]); Fete.pluie(); })
+        .to("#cachet", { scaleX: 1.12, scaleY: .9, duration: .09 })
+        .to("#cachet", { scaleX: 1, scaleY: 1, duration: .6, ease: "elastic.out(1.2,.35)" })
+        .fromTo("#onde-cachet", { opacity: .9, scale: .6 }, { opacity: 0, scale: 2.2, duration: .9, ease: "power2.out" }, "<-.6")
+        .fromTo("#formulaire", { y: 0 }, { y: 6, duration: .08, yoyo: true, repeat: 3 }, "<"));
+    },
+  };
+})();
+
+// le badge de confirmation : seulement une fois le contrat signé et scellé (ou après un « non »)
+function confirmer(oui, anime = true) {
+  const n = (reponse.personnes || []).length + 1;
+  $("#merci-titre").textContent = oui ? T.merci_titre : T.non_titre;
+  $("#merci-texte").textContent = oui ? T.scelle_texte.replace("{prenom}", prenom() || "Toi").replace("{n}", n > 1 ? `, pour toi et ${n - 1} personne${n > 2 ? "s" : ""}` : "") : T.non_texte.replace("{prenom}", prenom());
+  $("#agenda").classList.toggle("cache", !oui);
+  $("#merci").classList.remove("cache"); if (anime) gsap.from("#merci > *", { opacity: 0, y: 18, duration: .7, stagger: .12 });
+  ScrollTrigger.refresh();
+}
+const champs = () => ["#formulaire > .question", "#si-oui", "#envoyer", "#erreur"].flatMap(s => $$(s));
+$("#envoyer").addEventListener("click", async () => {
+  reponse.nom = $("#nom").value.trim();
+  if (!reponse.nom) { erreur(T.err_nom); $("#nom").focus(); tremble("#nom"); return; }
+  if (!reponse.presence) { erreur(T.err_presence); tremble("#q-presence .choix"); return; }
+  const oui = reponse.presence === "oui";
+  if (oui && !Contrat.signe()) { erreur(T.err_signe); tremble(".zone-sign"); $(".zone-sign").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  erreur();
+  reponse.personnes = oui ? $$("#liste-personnes .perso").map(l => ({ nom: l.querySelector("input").value.trim(), age: l.querySelector(".age .choisi").dataset.a })).filter(p => p.nom) : [];
+  reponse.allergies = oui ? $("#allergies").value.trim() : "";
+  reponse.chanson = oui ? $("#chanson").value.trim() : "";
+  reponse.signature = oui ? Contrat.image() : "";
+  reponse.date = new Date().toISOString(); memoire.set("reponse3", reponse);
+  if (CONFIG.collecte.url) fetch(CONFIG.collecte.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(reponse) }).catch(() => {});
+  champs().forEach(e => e.classList.add("cache"));
+  if (oui) { Contrat.bloquer(true); $("#contrat").scrollIntoView({ behavior: "smooth", block: "center" }); await new Promise(r => setTimeout(r, 450)); await Contrat.sceller(true); confirmer(true); }
+  else confirmer(false);
+});
+$("#modifier").addEventListener("click", () => {
+  champs().forEach(e => e.classList.remove("cache")); presence(reponse.presence);
+  $("#merci").classList.add("cache"); Contrat.bloquer(false); Contrat.effacer(); gsap.set("#cachet", { opacity: 0 }); ScrollTrigger.refresh();
+});
+// on retrouve une réponse déjà envoyée sur cet appareil
+if (reponse.nom) $("#nom").value = reponse.nom;
+if (reponse.allergies) $("#allergies").value = reponse.allergies;
+if (reponse.chanson) $("#chanson").value = reponse.chanson;
+(reponse.personnes || []).forEach(pe => ajouterPersonne(false, pe));
+["presence", "plat"].forEach(k => { if (reponse[k]) { const b = $(`.opt[data-q="${k}"][data-v="${reponse[k]}"]`); if (b) b.classList.add("choisi"); } });
+majRecap(); majCompte(); presence(reponse.presence);
+if (reponse.date) { champs().forEach(e => e.classList.add("cache"));
+  if (reponse.presence === "oui") { Contrat.bloquer(true); Contrat.dessiner(reponse.signature); Contrat.sceller(false); confirmer(true, false); } else confirmer(false, false); }
+
+/* =========================================================
+   LA FÊTE : cauris dorés et pétales
+   ========================================================= */
+const Fete = (() => {
+  const c = $("#fete"), x = c.getContext("2d"); let parts = [], actif = false;
+  function taille() { const d = Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * d; c.height = innerHeight * d; x.setTransform(d, 0, 0, d, 0, 0); }
+  taille(); addEventListener("resize", taille);
+  const COUL = ["#c99a3c", "#e7c27a", "#8e1634", "#d23a4f", "#0d5b42", "#f2c230"];
+  function ajouter(p) { parts.push(p); if (!actif) { actif = true; requestAnimationFrame(boucle); } }
+  function jet(cx, cy, n, cols) { if (reduit) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 3 + Math.random() * 6;
+    ajouter({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, r: 4 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - .5) * .3, c: (cols || COUL)[i % (cols || COUL).length], t: Math.random() < .35 ? "cauri" : "petale", vie: 1 }); } }
+  function pluie() { for (let i = 0; i < (reduit ? 20 : 90); i++) ajouter({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .8, vx: (Math.random() - .5) * 1.2, vy: 1.5 + Math.random() * 2.5, r: 5 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - .5) * .12, c: COUL[i % COUL.length], t: Math.random() < .4 ? "cauri" : "petale", vie: 1, lent: true }); }
+  function boucle() {
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(p => p.vie > 0 && p.y < innerHeight + 40);
+    parts.forEach(p => { p.vy += p.lent ? .02 : .25; p.vx *= .99; p.x += p.vx + (p.lent ? Math.sin(p.y / 40) * .6 : 0); p.y += p.vy; p.rot += p.vr; if (!p.lent) p.vie -= .008;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.globalAlpha = Math.min(1, p.vie * 2);
+      if (p.t === "cauri") { x.fillStyle = "#f8f0dc"; x.beginPath(); x.ellipse(0, 0, p.r * .7, p.r, 0, 0, 6.28); x.fill(); x.strokeStyle = "#b08a4a"; x.lineWidth = 1; x.beginPath(); x.moveTo(0, -p.r * .7); x.lineTo(0, p.r * .7); x.stroke(); }
+      else { x.fillStyle = p.c; x.beginPath(); x.ellipse(0, 0, p.r * .55, p.r, 0, 0, 6.28); x.fill(); }
+      x.restore(); });
+    if (parts.length) requestAnimationFrame(boucle); else { actif = false; x.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  return { jet, pluie };
+})();
+
+
+/* =========================================================
+   LE CAURI : il tombe et rebondit d'un bloc à l'autre jusqu'aux prénoms
+   ========================================================= */
+const cauri = $("#cauri"), corps = $("#cauriCorps"), suite = $("#suite");
+corps.innerHTML = `<svg viewBox="0 0 46 58" aria-hidden="true"><defs>
+  <radialGradient id="cG" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#f1e4c6"/><stop offset="1" stop-color="#c9a76a"/></radialGradient>
+  <linearGradient id="cO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7c27a"/><stop offset="1" stop-color="#a87a2a"/></linearGradient></defs>
+  <ellipse cx="23" cy="29" rx="19" ry="26" fill="url(#cG)" stroke="#b9945a" stroke-width="1"/>
+  <path d="M23 7 C19 18 27 26 23 34 C20 41 25 46 23 52" fill="none" stroke="#6b4a22" stroke-width="2.4" stroke-linecap="round"/>
+  <g stroke="#9c7640" stroke-width="1.4" stroke-linecap="round">${[11, 16, 21, 26, 31, 36, 41, 46].map(y => `<path d="M${y % 2 ? 17 : 18} ${y} h4 M${y % 2 ? 25 : 24} ${y} h4"/>`).join("")}</g>
+  <ellipse cx="15" cy="17" rx="4" ry="7" fill="#fff" opacity=".6" transform="rotate(-18 15 17)"/></svg>`;
+const ancres = $$("[data-cauri]");
+function pos(el) { const p = suite.getBoundingClientRect(), r = el.getBoundingClientRect(), w = cauri.offsetWidth, h = cauri.offsetHeight;
+  return { x: r.left - p.left + r.width * parseFloat(el.dataset.cauri) - w / 2, y: r.top - p.top - h * .92 }; }
+function atterrir(el) { if (reduit) return;
+  gsap.fromTo(corps, { scaleY: .8, scaleX: 1.15 }, { scaleY: 1, scaleX: 1, duration: .7, ease: "elastic.out(1.2,.35)" });
+  gsap.fromTo(el, { y: 5 }, { y: 0, duration: .8, ease: "elastic.out(1.4,.3)" }); gsap.fromTo("#cauriOmbre", { opacity: .9 }, { opacity: .5, duration: .6 }); }
+gsap.set(cauri, { x: () => pos(ancres[0]).x, y: () => pos(ancres[0]).y - 400, opacity: 0, rotation: -40 });
+ancres.forEach((el, i) => {
+  const prec = i ? ancres[i - 1] : null, dernier = i === ancres.length - 1;
+  const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 95%", end: "top 55%", scrub: reduit ? true : .6, invalidateOnRefresh: true, onLeave: () => atterrir(el) } });
+  if (!prec) tl.fromTo(cauri, { opacity: 0 }, { opacity: 1, duration: .15, ease: "none" }, 0);
+  tl.fromTo(cauri, { x: () => prec ? pos(prec).x : pos(el).x, rotation: i * 220 - 40 }, { x: () => pos(el).x, rotation: (i + 1) * 220 - 40, ease: "sine.inOut", duration: 1, immediateRender: false }, 0)
+    .fromTo(cauri, { y: () => prec ? pos(prec).y : pos(el).y - 400 }, { y: () => pos(el).y, ease: reduit ? "none" : "bounce.out", duration: 1, immediateRender: false }, 0);
+});
+const sauter = () => { if (reduit) return; gsap.timeline().to(corps, { y: -70, rotation: "+=360", duration: .45, ease: "power2.out" }).to(corps, { y: 0, duration: .7, ease: "bounce.out" }); };
+cauri.addEventListener("click", sauter);
+new ResizeObserver(() => ScrollTrigger.refresh()).observe(suite);
+
+
+window.__nj = { CONFIG, finOuverture };
+}
+</script>
+</body>
+</html>
